@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI视频生成平台 - 图片转视频神器</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="AI视频生成平台是一款强大的图片转视频工具，提供数字人融合、智能背景生成、AI讲解等功能，支持全平台尺寸适配，轻松创建高质量视频内容。">
+    <meta name="keywords" content="AI视频生成,图片转视频,数字人视频,智能视频制作,AI讲解视频">
+    <meta name="author" content="AI视频生成平台">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="AI视频生成平台 - 图片转视频神器">
+    <meta property="og:description" content="AI视频生成平台是一款强大的图片转视频工具，提供数字人融合、智能背景生成、AI讲解等功能，支持全平台尺寸适配，轻松创建高质量视频内容。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="#">
+    <meta property="og:image" content="#">
+    
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AI视频生成平台 - 图片转视频神器">
+    <meta name="twitter:description" content="AI视频生成平台是一款强大的图片转视频工具，提供数字人融合、智能背景生成、AI讲解等功能，支持全平台尺寸适配，轻松创建高质量视频内容。">
+    <meta name="twitter:image" content="#">
+    
+    <!-- 结构化数据 (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "AI视频生成平台",
+      "url": "#",
+      "description": "AI视频生成平台是一款强大的图片转视频工具，提供数字人融合、智能背景生成、AI讲解等功能，支持全平台尺寸适配，轻松创建高质量视频内容。",
+      "applicationCategory": "VideoEditingApplication",
+      "operatingSystem": "Any",
+      "featureList": [
+        "数字人融合",
+        "智能背景生成",
+        "AI智能讲解",
+        "全平台尺寸适配",
+        "自定义参数调整",
+        "高清导出"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CNY",
+        "availability": "https://schema.org/InStock"
+      }
+    }
+    </script>
+    <!-- 外部资源 -->
+    <script src="https://cdn.tailwindcss.com" defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4361ee',
+                        secondary: '#3f37c9',
+                        accent: '#4895ef',
+                        success: '#4cc9f0',
+                        dark: '#2b2d42',
+                        light: '#f8f9fa'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- 自定义样式 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .transition-all-300 {
+                transition: all 0.3s ease;
+            }
+            .hover-scale {
+                transition: transform 0.3s ease;
+            }
+            .hover-scale:hover {
+                transform: scale(1.02);
+            }
+            .upload-area {
+                border: 2px dashed #cbd5e1;
+                transition: all 0.3s ease;
+            }
+            .upload-area:hover, .upload-area.active {
+                border-color: #4361ee;
+                background-color: rgba(67, 97, 238, 0.05);
+            }
+            .video-frame {
+                aspect-ratio: 9/16;
+                max-width: 300px;
+                margin: 0 auto;
+                border-radius: 12px;
+                overflow: hidden;
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            }
+            .platform-card {
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+            .platform-card.active {
+                border-color: #4361ee;
+                background-color: rgba(67, 97, 238, 0.05);
+            }
+        }
+    </style>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="font-inter bg-gray-50 text-dark">
+    <!-- 导航栏 -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-video text-primary text-2xl"></i>
+                <h1 class="text-xl md:text-2xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                    AI视频生成大师
+                </h1>
+            </div>
+            
+            <nav class="hidden md:flex items-center space-x-8">
+                <a href="#home" class="text-gray-700 hover:text-primary font-medium transition-all-300">首页</a>
+                <a href="#editor" class="text-gray-700 hover:text-primary font-medium transition-all-300">视频编辑器</a>
+                <a href="#templates" class="text-gray-700 hover:text-primary font-medium transition-all-300">模板中心</a>
+                <a href="#pricing" class="text-gray-700 hover:text-primary font-medium transition-all-300">会员价格</a>
+            </nav>
+            
+            <div class="flex items-center space-x-4">
+                <button class="hidden md:block px-4 py-2 text-primary border border-primary rounded-lg hover:bg-primary/5 transition-all-300">
+                    登录
+                </button>
+                <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all-300 shadow-md hover:shadow-lg">
+                    免费试用
+                </button>
+                <button class="md:hidden text-gray-700">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 英雄区域 -->
+    <section id="home" class="py-16 md:py-24 bg-gradient-to-b from-white to-gray-100">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-10 md:mb-0">
+                    <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-tight mb-6">
+                        图片一键生成<br>
+                        <span class="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">专业产品讲解视频</span>
+                    </h1>
+                    <p class="text-lg text-gray-600 mb-8 max-w-xl">
+                        上传人物图片、背景素材，AI自动生成产品讲解内容，智能融合成高质量视频，支持抖音、视频号、B站等全平台尺寸适配。
+                    </p>
+                    <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                        <a href="#editor" class="px-8 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all-300 shadow-lg hover:shadow-xl text-center font-medium">
+                            立即创作 <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                        <button class="px-8 py-3 bg-white text-primary border border-primary rounded-lg hover:bg-primary/5 transition-all-300 text-center font-medium">
+                            <i class="fas fa-play-circle mr-2"></i> 观看教程
+                        </button>
+                    </div>
+                    
+                    <div class="mt-10 flex items-center space-x-6">
+                        <div class="flex -space-x-2">
+                                <img src="https://picsum.photos/200/200?random=1" alt="用户头像" class="w-10 h-10 rounded-full border-2 border-white" loading="lazy">
+                                <img src="https://picsum.photos/200/200?random=2" alt="用户头像" class="w-10 h-10 rounded-full border-2 border-white" loading="lazy">
+                                <img src="https://picsum.photos/200/200?random=3" alt="用户头像" class="w-10 h-10 rounded-full border-2 border-white" loading="lazy">
+                                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center border-2 border-white text-primary text-xs font-bold">
+                                    2k+
+                                </div>
+                            </div>
+                        <div>
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star text-yellow-400"></i>
+                                <i class="fas fa-star-half-alt text-yellow-400"></i>
+                                <span class="ml-2 text-gray-700 font-medium">4.9/5</span>
+                            </div>
+                            <p class="text-sm text-gray-500">来自2000+用户的好评</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="md:w-1/2 relative">
+                    <div class="relative z-10 rounded-xl overflow-hidden shadow-2xl hover-scale">
+                        <img src="https://picsum.photos/800/600?random=10" alt="AI视频生成演示" class="w-full h-auto rounded-xl" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end">
+                            <div class="p-6 text-white">
+                                <p class="font-medium">AI生成的产品讲解视频示例</p>
+                                <div class="flex items-center mt-2">
+                                    <span class="text-xs bg-white/20 px-2 py-1 rounded-full">抖音 9:16</span>
+                                    <span class="text-xs bg-white/20 px-2 py-1 rounded-full ml-2">自动配音</span>
+                                    <span class="text-xs bg-white/20 px-2 py-1 rounded-full ml-2">智能字幕</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 装饰元素 -->
+                    <div class="absolute -top-5 -right-5 w-40 h-40 bg-primary/20 rounded-full blur-3xl"></div>
+                    <div class="absolute -bottom-10 -left-10 w-60 h-60 bg-accent/20 rounded-full blur-3xl"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心功能区 -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">强大的AI视频生成功能</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                    无需专业技能，三步生成高质量产品讲解视频，满足各种营销场景需求
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- 功能卡片1 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-lg transition-all-300 hover-scale">
+                    <div class="w-14 h-14 bg-primary/10 rounded-lg flex items-center justify-center mb-6">
+                        <i class="fas fa-user-circle text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">人物/数字人融合</h3>
+                    <p class="text-gray-600">
+                        上传真人图片或数字人素材，AI智能抠图，自动融入视频场景，支持多种动作和表情调整。
+                    </p>
+                </div>
+                
+                <!-- 功能卡片2 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-lg transition-all-300 hover-scale">
+                    <div class="w-14 h-14 bg-primary/10 rounded-lg flex items-center justify-center mb-6">
+                        <i class="fas fa-images text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">智能背景生成</h3>
+                    <p class="text-gray-600">
+                        上传背景图片或输入文字描述，AI自动生成匹配的背景素材，支持动态背景和场景切换。
+                    </p>
+                </div>
+                
+                <!-- 功能卡片3 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-lg transition-all-300 hover-scale">
+                    <div class="w-14 h-14 bg-primary/10 rounded-lg flex items-center justify-center mb-6">
+                        <i class="fas fa-microphone text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">AI智能讲解</h3>
+                    <p class="text-gray-600">
+                        输入产品信息，AI自动生成专业讲解文案，支持多音色配音、智能字幕和背景音乐匹配。
+                    </p>
+                </div>
+                
+                <!-- 功能卡片4 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-lg transition-all-300 hover-scale">
+                    <div class="w-14 h-14 bg-primary/10 rounded-lg flex items-center justify-center mb-6">
+                        <i class="fas fa-mobile-alt text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">全平台尺寸适配</h3>
+                    <p class="text-gray-600">
+                        预设抖音、快手、视频号、B站、小红书等平台尺寸，一键切换，自动适配不同比例。
+                    </p>
+                </div>
+                
+                <!-- 功能卡片5 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-lg transition-all-300 hover-scale">
+                    <div class="w-14 h-14 bg-primary/10 rounded-lg flex items-center justify-center mb-6">
+                        <i class="fas fa-sliders-h text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">自定义参数调整</h3>
+                    <p class="text-gray-600">
+                        调整视频时长、语速、音量、字幕样式等参数，支持预览和实时调整，精准控制视频效果。
+                    </p>
+                </div>
+                
+                <!-- 功能卡片6 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-lg transition-all-300 hover-scale">
+                    <div class="w-14 h-14 bg-primary/10 rounded-lg flex items-center justify-center mb-6">
+                        <i class="fas fa-download text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">高清导出</h3>
+                    <p class="text-gray-600">
+                        支持1080P、4K高清视频导出，多种格式可选，无水印，可直接用于商业推广。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 视频编辑器核心区域 -->
+    <section id="editor" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">AI视频编辑器</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                    简单三步，生成专业的产品讲解视频
+                </p>
+            </div>
+            
+            <div class="flex flex-col lg:flex-row gap-8">
+                <!-- 左侧编辑区 -->
+                <div class="lg:w-2/3 bg-white rounded-xl shadow-lg p-6">
+                    <!-- 步骤导航 -->
+                    <div class="flex mb-8 border-b pb-4 overflow-x-auto scrollbar-hide">
+                        <button class="step-btn active px-4 py-2 font-medium text-primary border-b-2 border-primary whitespace-nowrap">
+                            <span class="w-8 h-8 rounded-full bg-primary text-white inline-flex items-center justify-center mr-2">1</span>
+                            素材上传
+                        </button>
+                        <button class="step-btn px-4 py-2 font-medium text-gray-500 hover:text-primary whitespace-nowrap">
+                            <span class="w-8 h-8 rounded-full bg-gray-200 text-gray-700 inline-flex items-center justify-center mr-2">2</span>
+                            剧情生成
+                        </button>
+                        <button class="step-btn px-4 py-2 font-medium text-gray-500 hover:text-primary whitespace-nowrap">
+                            <span class="w-8 h-8 rounded-full bg-gray-200 text-gray-700 inline-flex items-center justify-center mr-2">3</span>
+                            内容设置
+                        </button>
+                        <button class="step-btn px-4 py-2 font-medium text-gray-500 hover:text-primary whitespace-nowrap">
+                            <span class="w-8 h-8 rounded-full bg-gray-200 text-gray-700 inline-flex items-center justify-center mr-2">4</span>
+                            视频生成
+                        </button>
+                    </div>
+                    
+                    <!-- 步骤1：素材上传 -->
+                    <div class="step-content active" id="step1">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- 人物素材上传 -->
+                            <div>
+                                <h3 class="text-xl font-semibold mb-4">人物/数字人素材</h3>
+                                
+                                <div class="upload-area rounded-lg p-8 text-center mb-4 cursor-pointer" id="person-upload">
+                                    <input type="file" id="person-file" class="hidden" accept="image/*">
+                                    <i class="fas fa-user-circle text-4xl text-gray-400 mb-3"></i>
+                                    <p class="text-gray-600 mb-2">点击上传人物图片或数字人素材</p>
+                                    <p class="text-sm text-gray-500">支持JPG、PNG格式，建议尺寸：512x768</p>
+                                </div>
+                                
+                                <div id="person-preview" class="hidden">
+                                    <div class="relative rounded-lg overflow-hidden mb-4">
+                                        <img id="person-image" src="" alt="人物预览" class="w-full h-auto">
+                                        <button class="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-2 gap-4 mb-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">人物位置</label>
+                                            <select class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                                                <option>左侧</option>
+                                                <option>右侧</option>
+                                                <option>底部</option>
+                                                <option>全屏</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">人物大小</label>
+                                            <input type="range" min="20" max="100" value="80" class="w-full">
+                                            <div class="flex justify-between text-xs text-gray-500">
+                                                <span>小</span>
+                                                <span>大</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 数字人模板 -->
+                                <div>
+                                    <h4 class="font-medium mb-3">或选择数字人模板</h4>
+                                    <div class="grid grid-cols-3 gap-3">
+                                        <div class="rounded-lg overflow-hidden border border-gray-200 hover:border-primary cursor-pointer hover-scale">
+                                            <img src="https://picsum.photos/200/300?random=20" alt="数字人模板" class="w-full h-auto" loading="lazy">
+                                        </div>
+                                        <div class="rounded-lg overflow-hidden border border-gray-200 hover:border-primary cursor-pointer hover-scale">
+                                            <img src="https://picsum.photos/200/300?random=21" alt="数字人模板" class="w-full h-auto" loading="lazy">
+                                        </div>
+                                        <div class="rounded-lg overflow-hidden border border-gray-200 hover:border-primary cursor-pointer hover-scale">
+                                            <img src="https://picsum.photos/200/300?random=22" alt="数字人模板" class="w-full h-auto" loading="lazy">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 背景素材上传 -->
+                            <div>
+                                <h3 class="text-xl font-semibold mb-4">背景素材</h3>
+                                
+                                <div class="mb-4">
+                                    <div class="flex items-center space-x-4 mb-4">
+                                        <button class="bg-primary text-white px-4 py-2 rounded-md text-sm font-medium">上传背景图</button>
+                                        <button class="bg-white text-primary border border-primary px-4 py-2 rounded-md text-sm font-medium">AI生成背景</button>
+                                    </div>
+                                    
+                                    <div class="upload-area rounded-lg p-8 text-center mb-4 cursor-pointer" id="bg-upload">
+                                        <input type="file" id="bg-file" class="hidden" accept="image/*">
+                                        <i class="fas fa-image text-4xl text-gray-400 mb-3"></i>
+                                        <p class="text-gray-600 mb-2">点击上传背景图片</p>
+                                        <p class="text-sm text-gray-500">支持JPG、PNG格式，建议尺寸：1080x1920</p>
+                                    </div>
+                                    
+                                    <div id="bg-preview" class="hidden">
+                                        <div class="relative rounded-lg overflow-hidden mb-4">
+                                            <img id="bg-image" src="" alt="背景预览" class="w-full h-auto">
+                                            <button class="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                        
+                                        <div class="grid grid-cols-2 gap-4">
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">背景模糊度</label>
+                                                <input type="range" min="0" max="20" value="0" class="w-full">
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">背景亮度</label>
+                                                <input type="range" min="0" max="100" value="100" class="w-full">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 产品素材 -->
+                                <div>
+                                    <h4 class="font-medium mb-3">产品素材（可选）</h4>
+                                    <div class="upload-area rounded-lg p-6 text-center cursor-pointer" id="product-upload">
+                                        <input type="file" id="product-file" class="hidden" accept="image/*,video/*">
+                                        <i class="fas fa-box text-3xl text-gray-400 mb-2"></i>
+                                        <p class="text-gray-600 text-sm">上传产品图片/视频素材</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 flex justify-between">
+                            <button class="px-6 py-2 text-gray-600 font-medium">取消</button>
+                            <button id="to-step2" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all-300 font-medium">
+                                下一步 <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 步骤2：剧情生成 -->
+                    <div class="step-content hidden" id="step2">
+                        <div class="max-w-3xl mx-auto">
+                            <div class="text-center mb-8">
+                                <h3 class="text-2xl font-bold mb-3">AI剧情生成</h3>
+                                <p class="text-gray-600">输入链接，AI将自动解读内容并生成精彩剧情</p>
+                            </div>
+                            
+                            <!-- 剧情链接输入 -->
+                            <div class="mb-8">
+                                <label class="block text-sm font-medium text-gray-700 mb-3">剧情参考链接</label>
+                                <div class="flex">
+                                    <input type="url" id="story-url" placeholder="请输入文章、视频或故事链接" class="flex-1 px-4 py-3 border border-gray-300 rounded-l-md focus:ring-2 focus:ring-primary focus:border-primary">
+                                    <button id="analyze-story" class="px-6 py-3 bg-primary text-white rounded-r-md hover:bg-primary/90 transition-all-300 font-medium">
+                                        <i class="fas fa-magic mr-2"></i> AI解读
+                                    </button>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-2">支持新闻、小说、短视频等链接，AI将提取关键信息生成剧情</p>
+                            </div>
+                            
+                            <!-- 剧情生成设置 -->
+                            <div class="bg-gray-50 rounded-lg p-6 mb-8">
+                                <h4 class="text-lg font-semibold mb-4">剧情生成设置</h4>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">剧情风格</label>
+                                        <select id="story-style" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                                            <option>轻松幽默</option>
+                                            <option selected>温情感人</option>
+                                            <option>悬疑推理</option>
+                                            <option>科幻未来</option>
+                                            <option>史诗奇幻</option>
+                                            <option>恐怖惊悚</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">剧情长度</label>
+                                        <select id="story-length" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                                            <option>短视频 (15-30秒)</option>
+                                            <option selected>中视频 (30-60秒)</option>
+                                            <option>长视频 (60秒以上)</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">重点突出</label>
+                                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                                            <label class="flex items-center space-x-2 p-3 border border-gray-200 rounded-md cursor-pointer hover:bg-gray-100">
+                                                <input type="checkbox" checked class="w-4 h-4 text-primary">
+                                                <span>人物情感</span>
+                                            </label>
+                                            <label class="flex items-center space-x-2 p-3 border border-gray-200 rounded-md cursor-pointer hover:bg-gray-100">
+                                                <input type="checkbox" checked class="w-4 h-4 text-primary">
+                                                <span>关键事件</span>
+                                            </label>
+                                            <label class="flex items-center space-x-2 p-3 border border-gray-200 rounded-md cursor-pointer hover:bg-gray-100">
+                                                <input type="checkbox" class="w-4 h-4 text-primary">
+                                                <span>环境氛围</span>
+                                            </label>
+                                            <label class="flex items-center space-x-2 p-3 border border-gray-200 rounded-md cursor-pointer hover:bg-gray-100">
+                                                <input type="checkbox" class="w-4 h-4 text-primary">
+                                                <span>细节描写</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 剧情预览区域 -->
+                            <div class="mb-8">
+                                <h4 class="text-lg font-semibold mb-4">AI生成剧情预览</h4>
+                                <div id="story-preview" class="bg-white border border-gray-200 rounded-lg p-4 min-h-[200px]">
+                                    <div class="flex flex-col items-center justify-center h-full text-gray-500">
+                                        <i class="fas fa-file-alt text-4xl mb-2 block"></i>
+                                        <p>点击"AI解读"后，生成的剧情将显示在这里</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 步骤按钮 -->
+                            <div class="flex justify-between">
+                                <button id="back-to-step1" class="px-6 py-2 text-gray-600 font-medium">
+                                    <i class="fas fa-arrow-left mr-2"></i> 上一步
+                                </button>
+                                <button id="to-step3" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all-300 font-medium">
+                                    下一步 <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 步骤3：内容设置 -->
+                    <div class="step-content hidden" id="step3">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- 产品讲解内容 -->
+                            <div>
+                                <h3 class="text-xl font-semibold mb-4">产品讲解内容</h3>
+                                
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">产品名称</label>
+                                    <input type="text" placeholder="输入产品名称" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary focus:border-primary">
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">产品卖点（最多5个）</label>
+                                    <div class="space-y-2">
+                                        <div class="flex">
+                                            <input type="text" placeholder="卖点1" class="flex-1 px-4 py-2 border border-gray-300 rounded-l-md focus:ring-2 focus:ring-primary focus:border-primary">
+                                            <button class="w-10 bg-gray-100 hover:bg-gray-200 rounded-r-md flex items-center justify-center">
+                                                <i class="fas fa-plus text-gray-500"></i>
+                                            </button>
+                                        </div>
+                                        <div class="flex">
+                                            <input type="text" placeholder="卖点2" class="flex-1 px-4 py-2 border border-gray-300 rounded-l-md focus:ring-2 focus:ring-primary focus:border-primary">
+                                            <button class="w-10 bg-gray-100 hover:bg-gray-200 rounded-r-md flex items-center justify-center">
+                                                <i class="fas fa-times text-gray-500"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">AI生成文案</label>
+                                    <div class="flex">
+                                        <button class="w-16 bg-primary/10 text-primary hover:bg-primary/20 rounded-l-md flex items-center justify-center">
+                                            <i class="fas fa-magic"></i>
+                                        </button>
+                                        <textarea rows="4" placeholder="AI将根据产品信息自动生成讲解文案，也可手动输入" class="flex-1 px-4 py-2 border border-gray-300 rounded-r-md focus:ring-2 focus:ring-primary focus:border-primary"></textarea>
+                                    </div>
+                                </div>
+                                
+                                <div class="grid grid-cols-2 gap-4 mb-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">配音音色</label>
+                                        <select class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                                            <option>标准女声</option>
+                                            <option>标准男声</option>
+                                            <option>甜美女声</option>
+                                            <option>沉稳男声</option>
+                                            <option>童声</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">语速</label>
+                                        <input type="range" min="0.5" max="2" step="0.1" value="1" class="w-full">
+                                        <div class="flex justify-between text-xs text-gray-500">
+                                            <span>慢</span>
+                                            <span>快</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">背景音乐</label>
+                                    <div class="flex">
+                                        <select class="flex-1 px-3 py-2 border border-gray-300 rounded-l-md">
+                                            <option>无背景音乐</option>
+                                            <option>轻松愉悦</option>
+                                            <option>商务正式</option>
+                                            <option>科技感</option>
+                                            <option>温馨感人</option>
+                                        </select>
+                                        <button class="w-10 bg-gray-100 hover:bg-gray-200 rounded-r-md flex items-center justify-center">
+                                            <i class="fas fa-volume-up text-gray-500"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 视频参数设置 -->
+                            <div>
+                                <h3 class="text-xl font-semibold mb-4">视频参数设置</h3>
+                                
+                                <!-- 平台选择 -->
+                                <div class="mb-6">
+                                    <label class="block text-sm font-medium text-gray-700 mb-3">发布平台（视频尺寸）</label>
+                                    <div class="grid grid-cols-3 gap-3">
+                                        <div class="platform-card active border rounded-lg p-3 text-center">
+                                            <i class="fab fa-tiktok text-2xl mb-2"></i>
+                                            <p class="text-sm font-medium">抖音/快手</p>
+                                            <p class="text-xs text-gray-500">9:16</p>
+                                        </div>
+                                        <div class="platform-card border rounded-lg p-3 text-center">
+                                            <i class="fab fa-weixin text-2xl mb-2"></i>
+                                            <p class="text-sm font-medium">视频号</p>
+                                            <p class="text-xs text-gray-500">1:1/9:16</p>
+                                        </div>
+                                        <div class="platform-card border rounded-lg p-3 text-center">
+                                            <i class="fab fa-bilibili text-2xl mb-2"></i>
+                                            <p class="text-sm font-medium">B站</p>
+                                            <p class="text-xs text-gray-500">16:9</p>
+                                        </div>
+                                        <div class="platform-card border rounded-lg p-3 text-center">
+                                            <i class="fab fa-instagram text-2xl mb-2"></i>
+                                            <p class="text-sm font-medium">小红书</p>
+                                            <p class="text-xs text-gray-500">4:5</p>
+                                        </div>
+                                        <div class="platform-card border rounded-lg p-3 text-center">
+                                            <i class="fab fa-youtube text-2xl mb-2"></i>
+                                            <p class="text-sm font-medium">YouTube</p>
+                                            <p class="text-xs text-gray-500">16:9</p>
+                                        </div>
+                                        <div class="platform-card border rounded-lg p-3 text-center">
+                                            <i class="fas fa-expand text-2xl mb-2"></i>
+                                            <p class="text-sm font-medium">自定义</p>
+                                            <p class="text-xs text-gray-500">手动设置</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">视频时长</label>
+                                    <div class="flex items-center">
+                                        <input type="range" min="5" max="60" value="30" class="flex-1">
+                                        <span class="ml-4 text-gray-700 font-medium">30秒</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">字幕设置</label>
+                                    <div class="flex items-center space-x-4">
+                                        <label class="flex items-center cursor-pointer">
+                                            <input type="checkbox" checked class="w-4 h-4 text-primary">
+                                            <span class="ml-2">显示字幕</span>
+                                        </label>
+                                        <label class="flex items-center cursor-pointer">
+                                            <input type="checkbox" checked class="w-4 h-4 text-primary">
+                                            <span class="ml-2">自动换行</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">视频画质</label>
+                                    <select class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                                        <option>720P (标清)</option>
+                                        <option selected>1080P (高清)</option>
+                                        <option>4K (超清)</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">导出格式</label>
+                                    <select class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                                        <option selected>MP4 (通用)</option>
+                                        <option>MOV (高清)</option>
+                                        <option>WEBM (小体积)</option>
+                                        <option>GIF (动图)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 flex justify-between">
+                            <button id="back-to-step2" class="px-6 py-2 text-gray-600 font-medium">
+                                <i class="fas fa-arrow-left mr-2"></i> 上一步
+                            </button>
+                            <button id="to-step4" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all-300 font-medium">
+                                生成视频 <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 步骤4：视频生成 -->
+                    <div class="step-content hidden" id="step4">
+                        <div class="text-center py-8">
+                            <div class="w-20 h-20 mx-auto mb-6 relative">
+                                <div class="absolute inset-0 rounded-full border-4 border-primary/30"></div>
+                                <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-primary animate-spin"></div>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <span class="text-xl font-bold">0%</span>
+                                </div>
+                            </div>
+                            
+                            <h3 class="text-xl font-semibold mb-2">视频生成中</h3>
+                            <p class="text-gray-600 mb-8">预计需要1-3分钟，请耐心等待...</p>
+                            
+                            <div class="max-w-md mx-auto bg-gray-100 rounded-lg h-2 mb-8">
+                                <div class="bg-primary h-2 rounded-lg" style="width: 0%"></div>
+                            </div>
+                            
+                            <div class="grid grid-cols-3 gap-4 text-center max-w-md mx-auto mb-8">
+                                <div>
+                                    <div class="text-primary font-semibold">1/3</div>
+                                    <div class="text-sm text-gray-600">素材处理</div>
+                                </div>
+                                <div>
+                                    <div class="text-gray-400 font-semibold">2/3</div>
+                                    <div class="text-sm text-gray-600">内容合成</div>
+                                </div>
+                                <div>
+                                    <div class="text-gray-400 font-semibold">3/3</div>
+                                    <div class="text-sm text-gray-600">视频渲染</div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-center space-x-4">
+                                <button class="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-all-300 font-medium">
+                                    取消生成
+                                </button>
+                                <button class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all-300 font-medium disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                                    预览视频
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 右侧预览区 -->
+                <div class="lg:w-1/3">
+                    <div class="bg-white rounded-xl shadow-lg p-6 sticky top-24">
+                        <h3 class="text-xl font-semibold mb-4">视频预览</h3>
+                        
+                        <div class="video-frame bg-gray-100 mb-6">
+                            <div class="w-full h-full flex items-center justify-center">
+                                <img src="https://picsum.photos/600/1067?random=30" alt="视频预览占位图" class="w-full h-full object-cover">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h4 class="font-medium mb-2">当前设置</h4>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">平台尺寸：</span>
+                                    <span class="font-medium">抖音 9:16</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">视频时长：</span>
+                                    <span class="font-medium">30秒</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">画质：</span>
+                                    <span class="font-medium">1080P</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">格式：</span>
+                                    <span class="font-medium">MP4</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col space-y-3">
+                            <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all-300 font-medium">
+                                <i class="fas fa-play mr-2"></i> 预览效果
+                            </button>
+                            <button class="px-4 py-2 bg-white text-primary border border-primary rounded-lg hover:bg-primary/5 transition-all-300 font-medium">
+                                <i class="fas fa-save mr-2"></i> 保存模板
+                            </button>
+                            <button class="px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-all-300 font-medium text-sm">
+                                <i class="fas fa-history mr-2"></i> 查看历史记录
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 模板中心 -->
+    <section id="templates" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">精选视频模板</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                    选择专业模板，快速生成高质量产品讲解视频
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- 模板卡片 -->
+                <div class="rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all-300 hover-scale">
+                    <div class="relative">
+                        <img src="https://picsum.photos/400/600?random=40" alt="产品讲解模板" class="w-full h-auto" loading="lazy">
+                        <div class="absolute top-3 left-3 bg-primary/90 text-white text-xs px-2 py-1 rounded">
+                            抖音爆款
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold mb-1">电子产品讲解</h3>
+                        <p class="text-sm text-gray-600 mb-3">适合3C产品、数码设备</p>
+                        <button class="w-full py-2 bg-primary/10 text-primary rounded hover:bg-primary/20 transition-all-300 text-sm font-medium">
+                            使用模板
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all-300 hover-scale">
+                    <div class="relative">
+                        <img src="https://picsum.photos/400/600?random=41" alt="产品讲解模板" class="w-full h-auto" loading="lazy">
+                        <div class="absolute top-3 left-3 bg-accent/90 text-white text-xs px-2 py-1 rounded">
+                            视频号
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold mb-1">美妆产品介绍</h3>
+                        <p class="text-sm text-gray-600 mb-3">适合化妆品、护肤品</p>
+                        <button class="w-full py-2 bg-primary/10 text-primary rounded hover:bg-primary/20 transition-all-300 text-sm font-medium">
+                            使用模板
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all-300 hover-scale">
+                    <div class="relative">
+                        <img src="https://picsum.photos/400/600?random=42" alt="产品讲解模板" class="w-full h-auto" loading="lazy">
+                        <div class="absolute top-3 left-3 bg-success/90 text-white text-xs px-2 py-1 rounded">
+                            小红书
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold mb-1">食品美食推荐</h3>
+                        <p class="text-sm text-gray-600 mb-3">适合食品、饮料、零食</p>
+                        <button class="w-full py-2 bg-primary/10 text-primary rounded hover:bg-primary/20 transition-all-300 text-sm font-medium">
+                            使用模板
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all-300 hover-scale">
+                    <div class="relative">
+                        <img src="https://picsum.photos/400/600?random=43" alt="产品讲解模板" class="w-full h-auto" loading="lazy">
+                        <div class="absolute top-3 left-3 bg-dark/90 text-white text-xs px-2 py-1 rounded">
+                            B站
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold mb-1">家居用品展示</h3>
+                        <p class="text-sm text-gray-600 mb-3">适合家具、日用品</p>
+                        <button class="w-full py-2 bg-primary/10 text-primary rounded hover:bg-primary/20 transition-all-300 text-sm font-medium">
+                            使用模板
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-10">
+                <button class="px-6 py-3 bg-white text-primary border border-primary rounded-lg hover:bg-primary/5 transition-all-300 font-medium">
+                    查看更多模板 <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 价格方案 -->
+    <section id="pricing" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">灵活的价格方案</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                    选择适合您的会员方案，解锁更多高级功能
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <!-- 免费版 -->
+                <div class="bg-white rounded-xl shadow-lg p-6 hover-scale">
+                    <h3 class="text-xl font-bold mb-2">免费版</h3>
+                    <div class="text-3xl font-bold mb-6">¥0<span class="text-sm font-normal text-gray-500">/永久</span></div>
+                    
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>每月3次视频生成</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>720P标清导出</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>基础模板使用</span>
+                        </li>
+                        <li class="flex items-start text-gray-400">
+                            <i class="fas fa-times mt-1 mr-2"></i>
+                            <span>无水印导出</span>
+                        </li>
+                        <li class="flex items-start text-gray-400">
+                            <i class="fas fa-times mt-1 mr-2"></i>
+                            <span>AI背景生成</span>
+                        </li>
+                    </ul>
+                    
+                    <button class="w-full py-3 border border-primary text-primary rounded-lg hover:bg-primary/5 transition-all-300 font-medium">
+                        立即使用
+                    </button>
+                </div>
+                
+                <!-- 高级版 -->
+                <div class="bg-white rounded-xl shadow-lg p-6 border-2 border-primary relative hover-scale">
+                    <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-primary text-white text-xs px-3 py-1 rounded-full">
+                        最受欢迎
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">高级版</h3>
+                    <div class="text-3xl font-bold mb-6">¥29<span class="text-sm font-normal text-gray-500">/月</span></div>
+                    
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>每月30次视频生成</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>1080P高清导出</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>全部模板使用</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>无水印导出</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>AI背景生成</span>
+                        </li>
+                    </ul>
+                    
+                    <button class="w-full py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all-300 font-medium shadow-lg">
+                        立即订阅
+                    </button>
+                </div>
+                
+                <!-- 专业版 -->
+                <div class="bg-white rounded-xl shadow-lg p-6 hover-scale">
+                    <h3 class="text-xl font-bold mb-2">专业版</h3>
+                    <div class="text-3xl font-bold mb-6">¥99<span class="text-sm font-normal text-gray-500">/月</span></div>
+                    
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>无限次视频生成</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>4K超清导出</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>全部模板使用</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>无水印导出</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>AI背景生成+定制</span>
+                        </li>
+                    </ul>
+                    
+                    <button class="w-full py-3 border border-primary text-primary rounded-lg hover:bg-primary/5 transition-all-300 font-medium">
+                        立即订阅
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-video text-primary text-2xl"></i>
+                        <h3 class="text-xl font-bold">AI视频生成大师</h3>
+                    </div>
+                    <p class="text-gray-400 mb-4">
+                        简单高效的AI视频生成工具，让产品讲解视频制作更简单
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary transition-all-300">
+                            <i class="fab fa-weixin"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary transition-all-300">
+                            <i class="fab fa-weibo"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary transition-all-300">
+                            <i class="fab fa-tiktok"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">功能导航</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#editor" class="text-gray-400 hover:text-white transition-all-300">视频生成</a></li>
+                        <li><a href="#templates" class="text-gray-400 hover:text-white transition-all-300">模板中心</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">教程中心</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">API接口</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">关于我们</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">公司介绍</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">联系我们</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">加入我们</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">商务合作</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">法律信息</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">用户协议</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">隐私政策</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">版权声明</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-all-300">免责条款</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-white/10 pt-8 text-center text-gray-500 text-sm">
+                <p>© 2025 AI视频生成大师 版权所有 | 京ICP备12345678号</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // AI视频生成平台主应用
+        document.addEventListener('DOMContentLoaded', () => {
+            // 初始化所有功能模块
+            initStepNavigation();
+            initFileUploads();
+            initPlatformSelection();
+            initScrollAnimations();
+        });
+        
+        // 步骤导航模块
+        function initStepNavigation() {
+            const stepBtns = document.querySelectorAll('.step-btn');
+            const stepContents = document.querySelectorAll('.step-content');
+            
+            // 步骤切换事件监听
+            document.getElementById('to-step2').addEventListener('click', () => switchStep(2));
+            document.getElementById('back-to-step1').addEventListener('click', () => switchStep(1));
+            document.getElementById('to-step3').addEventListener('click', () => switchStep(3));
+            document.getElementById('back-to-step2').addEventListener('click', () => switchStep(2));
+            document.getElementById('to-step4').addEventListener('click', () => {
+                switchStep(4);
+                simulateProgress();
+            });
+            
+            // 切换步骤函数
+            function switchStep(stepNum) {
+                // 更新步骤按钮状态
+                stepBtns.forEach((btn, index) => {
+                    const stepIndex = index + 1;
+                    if (stepIndex < stepNum) {
+                        btn.classList.remove('active', 'text-primary', 'border-primary');
+                        btn.classList.add('text-gray-500');
+                    } else if (stepIndex === stepNum) {
+                        btn.classList.add('active', 'text-primary', 'border-primary');
+                        btn.classList.remove('text-gray-500');
+                    } else {
+                        btn.classList.remove('active', 'text-primary', 'border-primary');
+                        btn.classList.add('text-gray-500');
+                    }
+                });
+                
+                // 更新步骤内容显示
+                stepContents.forEach((content, index) => {
+                    if (index + 1 === stepNum) {
+                        content.classList.remove('hidden');
+                        content.classList.add('active');
+                    } else {
+                        content.classList.add('hidden');
+                        content.classList.remove('active');
+                    }
+                });
+                
+                // 滚动到编辑器顶部
+                document.getElementById('editor').scrollIntoView({ behavior: 'smooth' });
+            }
+            
+            // 模拟进度条
+            function simulateProgress() {
+                const progressBar = document.querySelector('.bg-primary.h-2');
+                const progressText = document.querySelector('.text-xl.font-bold');
+                const progressSteps = document.querySelectorAll('.grid.grid-cols-3 div div:first-child');
+                
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += 1;
+                    progressBar.style.width = `${progress}%`;
+                    progressText.textContent = `${progress}%`;
+                    
+                    // 更新步骤状态
+                    if (progress >= 33) {
+                        progressSteps[0].classList.replace('text-primary', 'text-green-500');
+                        progressSteps[1].classList.replace('text-gray-400', 'text-primary');
+                    }
+                    
+                    if (progress >= 66) {
+                        progressSteps[1].classList.replace('text-primary', 'text-green-500');
+                        progressSteps[2].classList.replace('text-gray-400', 'text-primary');
+                    }
+                    
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        progressSteps[2].classList.replace('text-primary', 'text-green-500');
+                        
+                        // 启用预览按钮
+                        const previewBtn = document.querySelector('.disabled\:opacity-50');
+                        if (previewBtn) {
+                            previewBtn.removeAttribute('disabled');
+                            previewBtn.classList.remove('disabled:opacity-50', 'disabled:cursor-not-allowed');
+                        }
+                    }
+                }, 30);
+            }
+        }
+        
+        // 文件上传模块
+        function initFileUploads() {
+            // 人物/数字人上传
+            setupFileUpload('person', {
+                onSuccess: (uploadEl, previewEl, imageEl, result) => {
+                    imageEl.src = result;
+                    previewEl.classList.remove('hidden');
+                    uploadEl.classList.add('hidden');
+                }
+            });
+            
+            // 背景上传
+            setupFileUpload('bg', {
+                onSuccess: (uploadEl, previewEl, imageEl, result) => {
+                    imageEl.src = result;
+                    previewEl.classList.remove('hidden');
+                    uploadEl.classList.add('hidden');
+                }
+            });
+            
+            // 产品上传
+            setupFileUpload('product', {
+                onSuccess: (uploadEl) => {
+                    uploadEl.innerHTML = '<div class="flex flex-col items-center"><i class="fas fa-check-circle text-2xl text-green-500 mb-2"></i><p class="text-gray-600">上传成功</p></div>';
+                }
+            });
+            
+            // 通用文件上传设置函数
+            function setupFileUpload(type, options) {
+                const uploadEl = document.getElementById(`${type}-upload`);
+                const fileEl = document.getElementById(`${type}-file`);
+                const previewEl = document.getElementById(`${type}-preview`);
+                const imageEl = document.getElementById(`${type}-image`);
+                
+                // 点击上传区域打开文件选择器
+                uploadEl.addEventListener('click', () => fileEl.click());
+                
+                // 文件选择事件处理
+                fileEl.addEventListener('change', (e) => {
+                    if (!e.target.files.length) return;
+                    
+                    const file = e.target.files[0];
+                    const reader = new FileReader();
+                    
+                    // 显示加载状态
+                    uploadEl.innerHTML = '<div class="flex flex-col items-center"><i class="fas fa-spinner fa-spin text-2xl text-primary mb-2"></i><p class="text-gray-600">正在处理...</p></div>';
+                    
+                    reader.onload = (event) => {
+                        if (options.onSuccess) {
+                            options.onSuccess(uploadEl, previewEl, imageEl, event.target.result);
+                        }
+                    };
+                    
+                    reader.readAsDataURL(file);
+                });
+            }
+        }
+        
+        // 平台选择模块
+        function initPlatformSelection() {
+            const platformCards = document.querySelectorAll('.platform-card');
+            
+            platformCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    platformCards.forEach(c => c.classList.remove('active'));
+                    card.classList.add('active');
+                });
+            });
+        }
+        
+        // 滚动动画模块
+        function initScrollAnimations() {
+            const sections = document.querySelectorAll('section');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('opacity-100');
+                        entry.target.classList.remove('opacity-0', 'translate-y-10');
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+            
+            sections.forEach(section => {
+                section.classList.add('opacity-0', 'translate-y-10', 'transition-all', 'duration-700');
+                observer.observe(section);
+            });
+        }
+        
+        // 剧情生成模块
+        function initStoryGeneration() {
+            const analyzeBtn = document.getElementById('analyze-story');
+            const storyUrl = document.getElementById('story-url');
+            const storyPreview = document.getElementById('story-preview');
+            
+            if (!analyzeBtn || !storyUrl || !storyPreview) return;
+            
+            analyzeBtn.addEventListener('click', () => {
+                const url = storyUrl.value.trim();
+                
+                if (!url) {
+                    alert('请输入有效的链接');
+                    return;
+                }
+                
+                // 显示加载状态
+                storyPreview.innerHTML = '<div class="flex flex-col items-center justify-center h-64 text-gray-500"><i class="fas fa-spinner fa-spin text-4xl mb-4"></i><p>AI正在解读链接内容...</p></div>';
+                
+                // 模拟AI解读过程
+                setTimeout(() => {
+                    // 生成模拟剧情
+                    const generatedStory = generateMockStory();
+                    
+                    // 显示生成的剧情
+                    storyPreview.innerHTML = `
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h5 class="font-semibold text-lg">AI生成剧情</h5>
+                                <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full">温情感人</span>
+                            </div>
+                            <div class="text-gray-700 whitespace-pre-line">${generatedStory}</div>
+                            <div class="flex justify-end">
+                                <button class="text-sm text-primary hover:text-primary/80">
+                                    <i class="fas fa-edit mr-1"></i> 编辑剧情
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }, 2000);
+            });
+            
+            // 模拟生成剧情内容
+            function generateMockStory() {
+                return `在一个寒冷的冬日，小雪纷飞，
+一位年迈的母亲站在车站等候着多年未见的儿子。
+
+她的双手早已冻得通红，却紧紧抱着一件亲手织的毛衣。
+当儿子从火车上下来，母子俩紧紧相拥，
+母亲的眼中满是泪水，儿子则轻声安慰着：
+"妈，我回来了，以后再也不离开了。"
+
+夕阳西下，母子俩手牵手走在回家的路上，
+留下一串温暖的脚印，
+诉说着亲情的珍贵与团圆的幸福。`;
+            }
+        }
+        
+        // 初始化剧情生成模块
+        document.addEventListener('DOMContentLoaded', () => {
+            initStoryGeneration();
+        });
+    </script>
+</body>
+</html>
