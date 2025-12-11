@@ -2951,7 +2951,7 @@
                 
                 try {
                     // 检查DOM元素
-                    const storyboardGrid = document.getElementById('storyboard-grid');
+                    const storyboardGrid = document.getElementById('storyboards-container');
                     const generateStoryboardsBtn = document.getElementById('generate-storyboards');
                     
                     if (storyboardGrid) {
@@ -3117,7 +3117,7 @@
                     // 检查所有需要测试的元素
                     const allElementsToTest = [
                         // 新增的分镜和视频文案元素
-                        'storyboard-grid',
+                        'storyboards-container',
                         'generate-storyboards',
                         'video-script',
                         'script-preview',
@@ -3126,9 +3126,10 @@
                         
                         // 原有的元素
                         'step1', 'step2', 'step3', 'step4',  // 步骤容器
-                        'ai-content-generate-btn',           // AI生成文案按钮
-                        'story-generation-btn',              // 剧情生成按钮
-                        'generate-background-btn',           // 背景生成按钮
+                        // 以下元素已被移除或重命名
+                        // 'ai-content-generate-btn',           // AI生成文案按钮 (已重命名为generate-script-btn)
+                        // 'story-generation-btn',              // 剧情生成按钮 (已移除)
+                        // 'generate-background-btn',           // 背景生成按钮 (已移除)
                         'generate-xhs-copy',                 // 小红书文案生成按钮
                         'xhs-copy',                          // 小红书文案文本框
                         'one-click-publish',                 // 一键发布按钮
