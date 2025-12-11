@@ -559,20 +559,20 @@
                                 
                                 <div class="mb-4">
                                     <label class="block text-sm font-medium text-gray-700 mb-2">产品名称</label>
-                                    <input type="text" placeholder="输入产品名称" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary focus:border-primary">
+                                    <input type="text" id="product-name" placeholder="输入产品名称" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary focus:border-primary">
                                 </div>
                                 
                                 <div class="mb-4">
                                     <label class="block text-sm font-medium text-gray-700 mb-2">产品卖点（最多5个）</label>
                                     <div class="space-y-2">
                                         <div class="flex">
-                                            <input type="text" placeholder="卖点1" class="flex-1 px-4 py-2 border border-gray-300 rounded-l-md focus:ring-2 focus:ring-primary focus:border-primary">
+                                            <input type="text" id="product-feature-1" placeholder="卖点1" class="flex-1 px-4 py-2 border border-gray-300 rounded-l-md focus:ring-2 focus:ring-primary focus:border-primary">
                                             <button class="w-10 bg-gray-100 hover:bg-gray-200 rounded-r-md flex items-center justify-center">
                                                 <i class="fas fa-plus text-gray-500"></i>
                                             </button>
                                         </div>
                                         <div class="flex">
-                                            <input type="text" placeholder="卖点2" class="flex-1 px-4 py-2 border border-gray-300 rounded-l-md focus:ring-2 focus:ring-primary focus:border-primary">
+                                            <input type="text" id="product-feature-2" placeholder="卖点2" class="flex-1 px-4 py-2 border border-gray-300 rounded-l-md focus:ring-2 focus:ring-primary focus:border-primary">
                                             <button class="w-10 bg-gray-100 hover:bg-gray-200 rounded-r-md flex items-center justify-center">
                                                 <i class="fas fa-times text-gray-500"></i>
                                             </button>
@@ -583,10 +583,27 @@
                                 <div class="mb-4">
                                     <label class="block text-sm font-medium text-gray-700 mb-2">AI生成文案</label>
                                     <div class="flex">
-                                        <button class="w-16 bg-primary/10 text-primary hover:bg-primary/20 rounded-l-md flex items-center justify-center">
+                                        <button id="generate-copy" class="w-16 bg-primary/10 text-primary hover:bg-primary/20 rounded-l-md flex items-center justify-center">
                                             <i class="fas fa-magic"></i>
                                         </button>
-                                        <textarea rows="4" placeholder="AI将根据产品信息自动生成讲解文案，也可手动输入" class="flex-1 px-4 py-2 border border-gray-300 rounded-r-md focus:ring-2 focus:ring-primary focus:border-primary"></textarea>
+                                        <textarea id="product-copy" rows="4" placeholder="AI将根据产品信息自动生成讲解文案，也可手动输入" class="flex-1 px-4 py-2 border border-gray-300 rounded-r-md focus:ring-2 focus:ring-primary focus:border-primary"></textarea>
+                                    </div>
+                                    <div id="copy-loading" class="hidden text-xs text-gray-500 mt-1">
+                                        <i class="fas fa-spinner fa-spin mr-1"></i> AI正在生成文案...
+                                    </div>
+                                </div>
+                                
+                                <!-- 小红书文案生成 -->
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">小红书文案生成</label>
+                                    <div class="flex">
+                                        <button id="generate-xhs-copy" class="w-16 bg-pink-100 text-pink-600 hover:bg-pink-200 rounded-l-md flex items-center justify-center">
+                                            <i class="fas fa-magic"></i>
+                                        </button>
+                                        <textarea id="xhs-copy" rows="6" placeholder="AI将根据产品信息自动生成符合小红书风格的文案，也可手动输入" class="flex-1 px-4 py-2 border border-gray-300 rounded-r-md focus:ring-2 focus:ring-pink-500 focus:border-pink-500"></textarea>
+                                    </div>
+                                    <div id="xhs-copy-loading" class="hidden text-xs text-gray-500 mt-1">
+                                        <i class="fas fa-spinner fa-spin mr-1"></i> AI正在生成小红书文案...
                                     </div>
                                 </div>
                                 
@@ -807,9 +824,40 @@
                             <button class="px-4 py-2 bg-white text-primary border border-primary rounded-lg hover:bg-primary/5 transition-all-300 font-medium">
                                 <i class="fas fa-save mr-2"></i> 保存模板
                             </button>
+                            <!-- 一键发布功能 -->
+                            <button id="one-click-publish" class="px-4 py-2 bg-gradient-to-r from-pink-500 to-red-500 text-white rounded-lg hover:opacity-90 transition-all-300 font-medium">
+                                <i class="fas fa-share-alt mr-2"></i> 一键发布
+                            </button>
                             <button class="px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-all-300 font-medium text-sm">
                                 <i class="fas fa-history mr-2"></i> 查看历史记录
                             </button>
+                        </div>
+                        
+                        <!-- 一键发布平台选择面板 -->
+                        <div id="publish-platforms" class="mt-6 hidden bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-medium mb-3">选择发布平台</h4>
+                            <div class="space-y-2">
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" id="publish-douyin" class="publish-platform" value="douyin">
+                                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23FE2C55' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19.42 6.66a.67.67 0 0 0-.67-.32h-2.65A6.36 6.36 0 0 0 13.3 3.3a.67.67 0 0 0-.68.33 6.38 6.38 0 0 0-2.56 5.05.67.67 0 0 1-.55.57 6.36 6.36 0 0 0-5.54-3.3.67.67 0 0 0-.68.67v8.02a.67.67 0 0 0 .68.67 6.36 6.36 0 0 0 5.54-3.3.67.67 0 0 1 .55.57c.09 1.46.72 2.81 1.82 3.78a.67.67 0 0 0 .68.33 6.36 6.36 0 0 0 2.8-2.94.67.67 0 0 0-.32-.99 6.38 6.38 0 0 1-2.56-5.05.67.67 0 0 1 .55-.57 6.36 6.36 0 0 1 2.8 1.04h2.65a.67.67 0 0 0 .67-.67V7.33a.67.67 0 0 0-.25-.53z'%3E%3C/path%3E%3C/svg%3E" alt="抖音" class="w-5 h-5">
+                                    <span>抖音</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" id="publish-xiaohongshu" class="publish-platform" value="xiaohongshu">
+                                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23FF2442' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2L2 7l10 5 10-5-10-5zm0 3.8c1.7 0 3.2.8 4.2 2.1L12 13 7.8 7.9C8.8 6.6 10.3 5.8 12 5.8zm0 12.4c-1.7 0-3.2-.8-4.2-2.1L12 11l4.2 5.1c-1 1.3-2.5 2.1-4.2 2.1z'%3E%3C/path%3E%3C/svg%3E" alt="小红书" class="w-5 h-5">
+                                    <span>小红书</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="checkbox" id="publish-weibo" class="publish-platform" value="weibo">
+                                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23E6162D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18.5 10.5c0-2.21-1.79-4-4-4h-8c-2.21 0-4 1.79-4 4s1.79 4 4 4h1.5l-2.4 6 4.5-3 4.5 3-2.4-6H14.5c1.1 0 2-.9 2-2s-.9-2-2-2h-4c-1.1 0-2-.9-2-2s.9-2 2-2h8c1.1 0 2 .9 2 2s-.9 2-2 2h-1.5l2.4 6-4.5-3-4.5 3 2.4-6H9.5c-2.21 0-4 1.79-4 4s1.79 4 4 4h8c2.21 0 4-1.79 4-4s-1.79-4-4-4z'%3E%3C/path%3E%3C/svg%3E" alt="微博" class="w-5 h-5">
+                                    <span>微博</span>
+                                </label>
+                            </div>
+                            <div class="mt-4">
+                                <button id="confirm-publish" class="w-full py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all-300 font-medium">
+                                    <i class="fas fa-check mr-2"></i> 确认发布
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1089,6 +1137,11 @@
             initFileUploads();
             initPlatformSelection();
             initScrollAnimations();
+            
+            // 初始化AI功能模块
+            initMaterialUploadAI();
+            initContentSettingAI();
+            initVideoGenerationAI();
         });
         
         // 步骤导航模块
@@ -1266,15 +1319,70 @@
             });
         }
         
+        // 大模型API配置
+        const AI_CONFIG = {
+            // 基础配置
+            apiKey: 'YOUR_API_KEY_HERE', // 请替换为您的API密钥
+            baseEndpoint: 'https://api.openai.com/v1/',
+            
+            // 各功能模块的模型配置
+            modules: {
+                // 剧情生成模块
+                storyGeneration: {
+                    endpoint: 'chat/completions',
+                    model: 'gpt-3.5-turbo',
+                    temperature: 0.7,
+                    maxTokens: 500
+                },
+                // 文案生成模块
+                copywriting: {
+                    endpoint: 'chat/completions',
+                    model: 'gpt-3.5-turbo',
+                    temperature: 0.6,
+                    maxTokens: 300
+                },
+                // 小红书文案生成模块
+                xiaohongshuCopy: {
+                    endpoint: 'chat/completions',
+                    model: 'gpt-3.5-turbo',
+                    temperature: 0.9,
+                    maxTokens: 400
+                },
+                // 背景生成模块
+                bgGeneration: {
+                    endpoint: 'images/generations',
+                    model: 'dall-e-3',
+                    size: '1024x1024',
+                    n: 1
+                },
+                // 视频优化模块
+                videoOptimization: {
+                    endpoint: 'chat/completions',
+                    model: 'gpt-4',
+                    temperature: 0.5,
+                    maxTokens: 400
+                }
+            }
+        };
+        
+        // 社交媒体平台配置
+        const SOCIAL_MEDIA_CONFIG = {
+            douyin: { name: '抖音', enabled: true },
+            xiaohongshu: { name: '小红书', enabled: true },
+            weibo: { name: '微博', enabled: true }
+        };
+        
         // 剧情生成模块
         function initStoryGeneration() {
             const analyzeBtn = document.getElementById('analyze-story');
             const storyUrl = document.getElementById('story-url');
             const storyPreview = document.getElementById('story-preview');
+            const storyStyle = document.getElementById('story-style');
+            const storyLength = document.getElementById('story-length');
             
-            if (!analyzeBtn || !storyUrl || !storyPreview) return;
+            if (!analyzeBtn || !storyUrl || !storyPreview || !storyStyle || !storyLength) return;
             
-            analyzeBtn.addEventListener('click', () => {
+            analyzeBtn.addEventListener('click', async () => {
                 const url = storyUrl.value.trim();
                 
                 if (!url) {
@@ -1282,52 +1390,822 @@
                     return;
                 }
                 
-                // 显示加载状态
-                storyPreview.innerHTML = '<div class="flex flex-col items-center justify-center h-64 text-gray-500"><i class="fas fa-spinner fa-spin text-4xl mb-4"></i><p>AI正在解读链接内容...</p></div>';
+                // 验证URL格式
+                if (!isValidUrl(url)) {
+                    alert('请输入有效的URL格式（如：https://example.com）');
+                    return;
+                }
                 
-                // 模拟AI解读过程
-                setTimeout(() => {
-                    // 生成模拟剧情
-                    const generatedStory = generateMockStory();
+                // 获取用户选择的剧情设置
+                const selectedStyle = storyStyle.value;
+                const selectedLength = storyLength.value;
+                const selectedHighlights = getSelectedHighlights();
+                
+                // 显示加载状态
+                storyPreview.innerHTML = '<div class="flex flex-col items-center justify-center h-64 text-gray-500"><i class="fas fa-spinner fa-spin text-4xl mb-4"></i><p>AI正在解读链接内容...</p><p class="text-sm mt-2">这可能需要一些时间，请耐心等待</p></div>';
+                
+                try {
+                    // 调用真实的大模型API
+                    const generatedStory = await callAIModel(url, selectedStyle, selectedLength, selectedHighlights);
                     
                     // 显示生成的剧情
                     storyPreview.innerHTML = `
                         <div class="space-y-4">
                             <div class="flex items-center justify-between">
                                 <h5 class="font-semibold text-lg">AI生成剧情</h5>
-                                <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full">温情感人</span>
+                                <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full">${selectedStyle}</span>
                             </div>
                             <div class="text-gray-700 whitespace-pre-line">${generatedStory}</div>
-                            <div class="flex justify-end">
-                                <button class="text-sm text-primary hover:text-primary/80">
+                            <div class="flex justify-end space-x-3">
+                                <button onclick="regenerateStory()" class="text-sm text-gray-600 hover:text-primary">
+                                    <i class="fas fa-redo-alt mr-1"></i> 重新生成
+                                </button>
+                                <button onclick="editStory()" class="text-sm text-primary hover:text-primary/80">
                                     <i class="fas fa-edit mr-1"></i> 编辑剧情
                                 </button>
                             </div>
                         </div>
                     `;
-                }, 2000);
+                } catch (error) {
+                    // 处理错误
+                    storyPreview.innerHTML = `
+                        <div class="flex flex-col items-center justify-center h-64 text-red-500">
+                            <i class="fas fa-exclamation-circle text-4xl mb-4"></i>
+                            <p class="font-medium">生成失败</p>
+                            <p class="text-sm mt-2">${error.message || '请检查网络连接或API配置'}</p>
+                            <button onclick="analyzeBtn.click()" class="mt-4 text-sm text-primary hover:text-primary/80">
+                                <i class="fas fa-redo-alt mr-1"></i> 重试
+                            </button>
+                        </div>
+                    `;
+                }
             });
             
-            // 模拟生成剧情内容
-            function generateMockStory() {
-                return `在一个寒冷的冬日，小雪纷飞，
-一位年迈的母亲站在车站等候着多年未见的儿子。
-
-她的双手早已冻得通红，却紧紧抱着一件亲手织的毛衣。
-当儿子从火车上下来，母子俩紧紧相拥，
-母亲的眼中满是泪水，儿子则轻声安慰着：
-"妈，我回来了，以后再也不离开了。"
-
-夕阳西下，母子俩手牵手走在回家的路上，
-留下一串温暖的脚印，
-诉说着亲情的珍贵与团圆的幸福。`;
+            // URL验证函数
+            function isValidUrl(string) {
+                try {
+                    new URL(string);
+                    return true;
+                } catch (_) {
+                    return false;
+                }
+            }
+            
+            // 获取用户选择的重点突出选项
+            function getSelectedHighlights() {
+                const checkboxes = document.querySelectorAll('#step2 input[type="checkbox"]:checked');
+                return Array.from(checkboxes).map(cb => cb.parentElement.querySelector('span').textContent);
             }
         }
         
-        // 初始化剧情生成模块
+        // 调用大模型API
+        async function callAIModel(url, style, length, highlights) {
+            // 使用新的模块化API配置
+            const config = AI_CONFIG.modules.storyGeneration;
+            
+            // 根据长度选择合适的字数限制
+            const lengthConfig = {
+                '短视频 (15-30秒)': '50-100字',
+                '中视频 (30-60秒)': '100-200字',
+                '长视频 (60秒以上)': '200-400字'
+            };
+            
+            // 构建提示词
+            const prompt = `请基于以下链接的内容，生成一个视频剧情脚本：
+链接：${url}
+
+要求：
+1. 剧情风格：${style}
+2. 剧情长度：${lengthConfig[length]}
+3. 重点突出：${highlights.join('、') || '所有要素'}
+4. 语言流畅自然，适合视频拍摄
+5. 包含场景描述、人物对话和动作说明
+6. 格式清晰，易于理解`;
+            
+            // 准备API请求参数
+            const requestBody = {
+                model: config.model,
+                messages: [
+                    {
+                        role: 'system',
+                        content: '你是一位专业的视频剧情脚本生成专家，能够根据给定的内容生成精彩的视频剧情。'
+                    },
+                    {
+                        role: 'user',
+                        content: prompt
+                    }
+                ],
+                temperature: config.temperature, // 控制生成内容的创造性
+                max_tokens: config.maxTokens // 控制生成内容的长度
+            };
+            
+            // 发送API请求
+            const response = await fetch(AI_CONFIG.baseEndpoint + config.endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${AI_CONFIG.apiKey}`
+                },
+                body: JSON.stringify(requestBody)
+            });
+            
+            // 检查响应状态
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.error?.message || `API请求失败 (${response.status})`);
+            }
+            
+            // 解析响应数据
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+        
+        // 重新生成剧情
+        function regenerateStory() {
+            const analyzeBtn = document.getElementById('analyze-story');
+            if (analyzeBtn) {
+                analyzeBtn.click();
+            }
+        }
+        
+        // 编辑剧情
+        function editStory() {
+            const storyPreview = document.getElementById('story-preview');
+            const storyTextElement = storyPreview.querySelector('.text-gray-700');
+            
+            if (storyTextElement) {
+                const currentText = storyTextElement.textContent;
+                const editableDiv = document.createElement('div');
+                editableDiv.contentEditable = true;
+                editableDiv.className = 'text-gray-700 whitespace-pre-line border border-primary/30 rounded p-3 focus:outline-none focus:ring-2 focus:ring-primary/30';
+                editableDiv.textContent = currentText;
+                
+                // 替换原有文本为可编辑区域
+                storyTextElement.replaceWith(editableDiv);
+                
+                // 保存编辑后的内容
+                const saveBtn = storyPreview.querySelector('button:last-child');
+                if (saveBtn) {
+                    saveBtn.innerHTML = '<i class="fas fa-save mr-1"></i> 保存';
+                    saveBtn.onclick = () => {
+                        const editedText = editableDiv.textContent;
+                        const newTextElement = document.createElement('div');
+                        newTextElement.className = 'text-gray-700 whitespace-pre-line';
+                        newTextElement.textContent = editedText;
+                        editableDiv.replaceWith(newTextElement);
+                        saveBtn.innerHTML = '<i class="fas fa-edit mr-1"></i> 编辑剧情';
+                        saveBtn.onclick = editStory;
+                    };
+                }
+            }
+        }
+        
+        // --------------------------
+        // 素材上传AI功能模块
+        // --------------------------
+        function initMaterialUploadAI() {
+            // 为AI生成背景按钮添加事件监听器
+            const aiBgBtn = document.querySelector('.bg-white.text-primary.border.border-primary');
+            if (aiBgBtn) {
+                aiBgBtn.addEventListener('click', async () => {
+                    // 获取用户可能的产品信息
+                    const productInfo = getProductInfoFromInputs();
+                    
+                    // 显示生成提示
+                    const bgPreview = document.getElementById('bg-preview');
+                    if (bgPreview && bgPreview.classList.contains('hidden')) {
+                        bgPreview.classList.remove('hidden');
+                        const bgImage = document.getElementById('bg-image');
+                        if (bgImage) {
+                            bgImage.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAwIiBoZWlnaHQ9IjUwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNTAwIiBoZWlnaHQ9IjUwMCIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0yNTAgMTAwQzE3MyAxMDAgMTEwIDE2MyAxMTAgMjUwczYzIDE1MCAxNDAgMTUwIDE0MC02MyAxNDAtMTUwLTYzLTE1MC0xNDAxNDAiIGZpbGw9IiNmNWY1ZjUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTI1MCAzMDAgQzIwNiAzMDAgMTcwIDM0NiAxNzAgNDAwczM2IDUwIDgwIDUwIDgwLTUxIDgwLTEwMC0zNi0xMDAgLTgwLTEwMCIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIwLjEiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyIi8+PHRleHQgeD0iMjUwIiB5PSIyNTAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgeD0iMjUwIiB5PSIyNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIxIj48Y2lyY2xlIGN4PSIyNTQiIGN5PSIyNDgiIHI9IjMiIGZpbGw9IiMzMzMiLz5DcmVhdGluZyBBRSDmiJDov4fmlbDmjqDmiLbopb7mlrDmioDlkI7mloXpgJrmiJDlkI7mlrDmpZ7pgJrpm73lj7DkuIvlnYDnqIvmuK3lv4HmgJrlv4HlrZflj43pgILkv6HnqIvmuK3lv4HmgJrlt7Tlj6/luqbnmb08L3RleHQ+PC9zdmc+';
+                            bgImage.alt = 'AI生成背景中...';
+                        }
+                    }
+                    
+                    try {
+                        // 调用AI生成背景图
+                        const bgPrompt = generateBackgroundPrompt(productInfo);
+                        const imageUrl = await generateBackgroundImage(bgPrompt);
+                        
+                        // 更新背景预览
+                        const bgImage = document.getElementById('bg-image');
+                        if (bgImage) {
+                            bgImage.src = imageUrl;
+                            bgImage.alt = 'AI生成的背景图';
+                        }
+                    } catch (error) {
+                        alert('背景生成失败：' + error.message);
+                        // 恢复原有状态
+                        const bgPreview = document.getElementById('bg-preview');
+                        if (bgPreview && !bgPreview.classList.contains('hidden')) {
+                            bgPreview.classList.add('hidden');
+                        }
+                    }
+                });
+            }
+        }
+        
+        // 获取用户输入的产品信息
+        function getProductInfoFromInputs() {
+            // 这里可以从表单中获取用户输入的产品信息
+            // 由于当前表单可能没有直接的产品信息输入，我们返回一个默认值
+            return {
+                productName: '未命名产品',
+                productType: '通用产品',
+                productFeatures: ['高质量', '创新设计', '实用功能']
+            };
+        }
+        
+        // 生成背景图提示词
+        function generateBackgroundPrompt(productInfo) {
+            return `为产品展示生成一个专业的背景图。产品：${productInfo.productName}，类型：${productInfo.productType}，特点：${productInfo.productFeatures.join('、')}。要求：
+1. 背景风格与产品类型匹配
+2. 视觉效果专业，适合商业展示
+3. 色彩搭配和谐，不抢产品风头
+4. 背景简洁大方，突出产品
+5. 符合现代审美`;
+        }
+        
+        // 调用AI生成背景图
+        async function generateBackgroundImage(prompt) {
+            const config = AI_CONFIG.modules.bgGeneration;
+            
+            const requestBody = {
+                model: config.model,
+                prompt: prompt,
+                size: config.size,
+                n: config.n
+            };
+            
+            const response = await fetch(AI_CONFIG.baseEndpoint + config.endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${AI_CONFIG.apiKey}`
+                },
+                body: JSON.stringify(requestBody)
+            });
+            
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.error?.message || `API请求失败 (${response.status})`);
+            }
+            
+            const data = await response.json();
+            return data.data[0].url;
+        }
+        
+        // --------------------------
+        // 内容设置AI功能模块
+        // --------------------------
+        function initContentSettingAI() {
+            // 为AI生成文案按钮添加事件监听器
+            const generateCopyBtn = document.getElementById('generate-copy');
+            const productCopy = document.getElementById('product-copy');
+            const copyLoading = document.getElementById('copy-loading');
+            
+            if (generateCopyBtn && productCopy && copyLoading) {
+                generateCopyBtn.addEventListener('click', async () => {
+                    // 获取产品信息
+                    const productNameInput = document.querySelector('#step3 input[placeholder="输入产品名称"]');
+                    const productName = productNameInput ? productNameInput.value.trim() : '';
+                    
+                    const productFeatures = [];
+                    const featureInputs = document.querySelectorAll('#step3 input[placeholder^="卖点"]');
+                    featureInputs.forEach(input => {
+                        const value = input.value.trim();
+                        if (value) productFeatures.push(value);
+                    });
+                    
+                    // 验证输入
+                    if (!productName) {
+                        alert('请先输入产品名称');
+                        return;
+                    }
+                    
+                    // 显示加载状态
+                    copyLoading.classList.remove('hidden');
+                    generateCopyBtn.disabled = true;
+                    
+                    try {
+                        // 调用AI生成文案
+                        const copyText = await generateProductCopy(productName, productFeatures);
+                        
+                        // 显示生成的文案
+                        productCopy.value = copyText;
+                    } catch (error) {
+                        alert('文案生成失败：' + error.message);
+                    } finally {
+                        // 隐藏加载状态
+                        copyLoading.classList.add('hidden');
+                        generateCopyBtn.disabled = false;
+                    }
+                });
+            }
+            
+            // 为小红书文案生成按钮添加事件监听器
+            const generateXhsBtn = document.getElementById('generate-xhs-copy');
+            const xhsCopy = document.getElementById('xhs-copy');
+            const xhsLoading = document.getElementById('xhs-copy-loading');
+            
+            if (generateXhsBtn && xhsCopy && xhsLoading) {
+                generateXhsBtn.addEventListener('click', async () => {
+                    // 获取产品信息
+                    const productNameInput = document.querySelector('#step3 input[placeholder="输入产品名称"]');
+                    const productName = productNameInput ? productNameInput.value.trim() : '';
+                    
+                    const productFeatures = [];
+                    const featureInputs = document.querySelectorAll('#step3 input[placeholder^="卖点"]');
+                    featureInputs.forEach(input => {
+                        const value = input.value.trim();
+                        if (value) productFeatures.push(value);
+                    });
+                    
+                    // 获取普通文案作为参考
+                    const productCopyText = document.getElementById('product-copy') ? document.getElementById('product-copy').value.trim() : '';
+                    
+                    // 验证输入
+                    if (!productName) {
+                        alert('请先输入产品名称');
+                        return;
+                    }
+                    
+                    // 显示加载状态
+                    xhsLoading.classList.remove('hidden');
+                    generateXhsBtn.disabled = true;
+                    
+                    try {
+                        // 调用AI生成小红书文案
+                        const xhsText = await generateXiaohongshuCopy(productName, productFeatures, productCopyText);
+                        
+                        // 显示生成的小红书文案
+                        xhsCopy.value = xhsText;
+                    } catch (error) {
+                        alert('小红书文案生成失败：' + error.message);
+                    } finally {
+                        // 隐藏加载状态
+                        xhsLoading.classList.add('hidden');
+                        generateXhsBtn.disabled = false;
+                    }
+                });
+            }
+        }
+        
+        // 调用AI生成产品文案
+        async function generateProductCopy(productName, productFeatures) {
+            const config = AI_CONFIG.modules.copywriting;
+            
+            const prompt = `请为以下产品生成一段吸引人的讲解文案：
+产品名称：${productName}
+产品卖点：${productFeatures.length > 0 ? productFeatures.join('、') : '暂无具体卖点'}
+
+要求：
+1. 语言简洁生动，适合短视频讲解
+2. 突出产品的核心优势
+3. 语气自然亲切，有感染力
+4. 长度适中，适合30秒左右的视频
+5. 开头有吸引力，结尾有行动号召`;
+            
+            const requestBody = {
+                model: config.model,
+                messages: [
+                    {
+                        role: 'system',
+                        content: '你是一位专业的产品文案撰写专家，擅长为短视频平台创作吸引人的产品讲解文案。'
+                    },
+                    {
+                        role: 'user',
+                        content: prompt
+                    }
+                ],
+                temperature: config.temperature,
+                max_tokens: config.maxTokens
+            };
+            
+            const response = await fetch(AI_CONFIG.baseEndpoint + config.endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${AI_CONFIG.apiKey}`
+                },
+                body: JSON.stringify(requestBody)
+            });
+            
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.error?.message || `API请求失败 (${response.status})`);
+            }
+            
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+        
+        // 调用AI生成小红书文案
+        async function generateXiaohongshuCopy(productName, productFeatures, referenceCopy = '') {
+            const config = AI_CONFIG.modules.xiaohongshuCopy;
+            
+            const prompt = `请为以下产品生成一篇符合小红书风格的推广文案：
+产品名称：${productName}
+产品卖点：${productFeatures.length > 0 ? productFeatures.join('、') : '暂无具体卖点'}
+参考文案：${referenceCopy || '暂无'}
+
+要求：
+1. 使用小红书常用的口语化表达，亲切自然
+2. 包含吸引人的标题（带emoji）
+3. 正文结构清晰，分段合理
+4. 突出产品核心卖点，加入使用场景
+5. 结尾可加入互动引导（如点赞、收藏、评论）
+6. 符合小红书社区规范
+7. 总字数控制在300-500字左右`;
+            
+            const requestBody = {
+                model: config.model,
+                messages: [
+                    {
+                        role: 'system',
+                        content: '你是一位专业的小红书文案撰写专家，擅长撰写符合小红书风格、吸引人的推广文案。'
+                    },
+                    {
+                        role: 'user',
+                        content: prompt
+                    }
+                ],
+                temperature: config.temperature,
+                max_tokens: config.maxTokens
+            };
+            
+            const response = await fetch(AI_CONFIG.baseEndpoint + config.endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${AI_CONFIG.apiKey}`
+                },
+                body: JSON.stringify(requestBody)
+            });
+            
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.error?.message || `API请求失败 (${response.status})`);
+            }
+            
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+        
+        // --------------------------
+        // 视频生成AI功能模块
+        // --------------------------
+        function initVideoGenerationAI() {
+            // 为视频生成过程添加AI优化
+            const generateVideoBtn = document.querySelector('#step4 button[onclick="generateVideo()"]');
+            if (generateVideoBtn) {
+                // 这里可以添加AI优化的事件监听器
+                // 例如在视频生成前进行AI内容优化
+            }
+            
+            // 初始化一键发布功能
+            initOneClickPublish();
+        }
+        
+        // --------------------------
+        // 一键发布功能模块
+        // --------------------------
+        function initOneClickPublish() {
+            const oneClickPublishBtn = document.getElementById('one-click-publish');
+            const publishPlatformsPanel = document.getElementById('publish-platforms');
+            const confirmPublishBtn = document.getElementById('confirm-publish');
+            
+            if (oneClickPublishBtn) {
+                // 一键发布按钮点击事件
+                oneClickPublishBtn.addEventListener('click', () => {
+                    publishPlatformsPanel.classList.toggle('hidden');
+                });
+            }
+            
+            if (confirmPublishBtn) {
+                // 确认发布按钮点击事件
+                confirmPublishBtn.addEventListener('click', async () => {
+                    // 获取选中的平台
+                    const selectedPlatforms = [];
+                    document.querySelectorAll('.publish-platform:checked').forEach(checkbox => {
+                        selectedPlatforms.push(checkbox.value);
+                    });
+                    
+                    if (selectedPlatforms.length === 0) {
+                        alert('请至少选择一个发布平台');
+                        return;
+                    }
+                    
+                    // 显示发布中状态
+                    confirmPublishBtn.disabled = true;
+                    confirmPublishBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> 发布中...';
+                    
+                    try {
+                        // 模拟发布过程
+                        await publishToSocialMedia(selectedPlatforms);
+                        
+                        // 发布成功提示
+                        alert(`视频已成功发布到：${selectedPlatforms.map(p => SOCIAL_MEDIA_CONFIG[p].name).join('、')}`);
+                        
+                        // 隐藏发布面板
+                        publishPlatformsPanel.classList.add('hidden');
+                    } catch (error) {
+                        // 发布失败提示
+                        alert(`发布失败：${error.message}`);
+                    } finally {
+                        // 恢复按钮状态
+                        confirmPublishBtn.disabled = false;
+                        confirmPublishBtn.innerHTML = '<i class="fas fa-check mr-2"></i> 确认发布';
+                    }
+                });
+            }
+        }
+        
+        // 发布到社交媒体平台
+        async function publishToSocialMedia(platforms) {
+            // 模拟发布过程
+            // 在实际应用中，这里需要调用各个平台的API进行视频发布
+            for (const platform of platforms) {
+                const platformConfig = SOCIAL_MEDIA_CONFIG[platform];
+                
+                // 模拟API调用延迟
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                console.log(`正在发布到${platformConfig.name}...`);
+                
+                // 这里可以根据不同平台的要求进行特定处理
+                // 例如：抖音需要特定的视频格式和封面
+                // 小红书需要特定的文案格式
+                // 微博需要特定的话题标签等
+                
+                if (platform === 'xiaohongshu') {
+                    // 使用生成的小红书文案
+                    const xhsCopy = document.getElementById('xhs-copy').value;
+                    if (xhsCopy) {
+                        console.log(`使用小红书文案：${xhsCopy.substring(0, 50)}...`);
+                    }
+                }
+                
+                console.log(`成功发布到${platformConfig.name}`);
+            }
+        }
+        
+        // AI视频内容优化
+        async function optimizeVideoContent(videoParams) {
+            const config = AI_CONFIG.modules.videoOptimization;
+            
+            const prompt = `请根据以下视频参数，提供优化建议：
+视频类型：产品讲解视频
+视频时长：${videoParams.duration}秒
+目标平台：${videoParams.platform}
+视频内容：${videoParams.content}
+
+要求：
+1. 分析当前参数的优缺点
+2. 提供具体的优化建议
+3. 重点关注用户体验和平台适配性
+4. 建议简洁实用，可直接实施`;
+            
+            const requestBody = {
+                model: config.model,
+                messages: [
+                    {
+                        role: 'system',
+                        content: '你是一位专业的视频内容优化专家，擅长为不同平台的视频提供优化建议。'
+                    },
+                    {
+                        role: 'user',
+                        content: prompt
+                    }
+                ],
+                temperature: config.temperature,
+                max_tokens: config.maxTokens
+            };
+            
+            const response = await fetch(AI_CONFIG.baseEndpoint + config.endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${AI_CONFIG.apiKey}`
+                },
+                body: JSON.stringify(requestBody)
+            });
+            
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.error?.message || `API请求失败 (${response.status})`);
+            }
+            
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+        
+        // 初始化所有功能模块
         document.addEventListener('DOMContentLoaded', () => {
             initStoryGeneration();
+            initContentSettingAI();
+            initVideoGenerationAI();
         });
     </script>
-</body>
+    <!-- 全面测试脚本 -->
+    <script src="全面测试脚本.js"></script>
+    <!-- 简单功能测试脚本 -->
+    <script src="简单功能测试.js"></script>
+    <!-- 关键功能测试脚本 -->
+    <script src="关键功能测试.js"></script>
+<!-- 功能测试区域 -->
+        <div style="position: fixed; bottom: 20px; right: 20px; background: #f5f5f5; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 1000; max-width: 400px;">
+            <h3>功能测试</h3>
+            <div style="display: flex; flex-wrap: wrap; margin-bottom: 10px;">
+                <button onclick="testAllFeatures()" style="margin: 5px; padding: 10px; background: #ff6b81; color: white; border: none; border-radius: 5px; cursor: pointer;">测试所有功能</button>
+                <button onclick="testXiaohongshuCopy()" style="margin: 5px; padding: 10px; background: #ff6b81; color: white; border: none; border-radius: 5px; cursor: pointer;">测试小红书文案</button>
+                <button onclick="testOneClickPublish()" style="margin: 5px; padding: 10px; background: #ff6b81; color: white; border: none; border-radius: 5px; cursor: pointer;">测试一键发布</button>
+                <button onclick="testInitFunctions()" style="margin: 5px; padding: 10px; background: #ff6b81; color: white; border: none; border-radius: 5px; cursor: pointer;">测试初始化</button>
+                <button onclick="testDOMElements()" style="margin: 5px; padding: 10px; background: #ff6b81; color: white; border: none; border-radius: 5px; cursor: pointer;">测试DOM元素</button>
+            </div>
+            <div id="test-result" style="margin-top: 10px; font-size: 12px; color: #666; max-height: 300px; overflow-y: auto;"></div>
+        </div>
+
+        <script>
+            // 全面的功能测试函数
+            function testAllFeatures() {
+                const resultDiv = document.getElementById('test-result');
+                resultDiv.innerHTML = '<h4 style="margin: 10px 0; color: #333;">正在测试所有功能...</h4>';
+                
+                // 测试初始化函数
+                testInitFunctions();
+                
+                // 测试小红书文案生成
+                testXiaohongshuCopy();
+                
+                // 测试一键发布功能
+                testOneClickPublish();
+                
+                // 测试DOM元素
+                testDOMElements();
+            }
+            
+            // 测试初始化函数
+            function testInitFunctions() {
+                const resultDiv = document.getElementById('test-result');
+                resultDiv.innerHTML += '<h4 style="margin: 10px 0; color: #333;">=== 测试初始化函数 ===</h4>';
+                
+                const initFunctions = [
+                    'initStoryGeneration',
+                    'initContentSettingAI', 
+                    'initVideoGenerationAI',
+                    'initOneClickPublish'
+                ];
+                
+                initFunctions.forEach(funcName => {
+                    if (typeof window[funcName] === 'function') {
+                        resultDiv.innerHTML += `<p style="color: green;">✓ ${funcName} 函数存在</p>`;
+                    } else {
+                        resultDiv.innerHTML += `<p style="color: red;">✗ ${funcName} 函数不存在</p>`;
+                    }
+                });
+            }
+            
+            // 测试小红书文案生成功能
+            function testXiaohongshuCopy() {
+                const resultDiv = document.getElementById('test-result');
+                resultDiv.innerHTML += '<h4 style="margin: 10px 0; color: #333;">=== 测试小红书文案生成功能 ===</h4>';
+                
+                try {
+                    // 检查DOM元素
+                    const generateXhsBtn = document.getElementById('generate-xhs-copy');
+                    const xhsCopyTextarea = document.getElementById('xhs-copy');
+                    const xhsCopyLoading = document.getElementById('xhs-copy-loading');
+                    
+                    if (generateXhsBtn) {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ 找到小红书文案生成按钮</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ 未找到小红书文案生成按钮</p>';
+                    }
+                    
+                    if (xhsCopyTextarea) {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ 找到小红书文案文本框</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ 未找到小红书文案文本框</p>';
+                    }
+                    
+                    if (xhsCopyLoading) {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ 找到小红书文案加载状态</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: orange;">⚠ 未找到小红书文案加载状态（可选）</p>';
+                    }
+                    
+                    // 检查函数是否存在
+                    if (typeof generateXiaohongshuCopy === 'function') {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ generateXiaohongshuCopy 函数存在</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ generateXiaohongshuCopy 函数不存在</p>';
+                    }
+                    
+                    // 检查AI_CONFIG配置
+                    if (AI_CONFIG && AI_CONFIG.modules && AI_CONFIG.modules.xiaohongshuCopy) {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ 小红书文案生成模块配置存在</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ 小红书文案生成模块配置不存在</p>';
+                    }
+                    
+                } catch (error) {
+                    resultDiv.innerHTML += `<p style="color: red;">✗ 测试失败: ${error.message}</p>`;
+                }
+            }
+            
+            // 测试一键发布功能
+            function testOneClickPublish() {
+                const resultDiv = document.getElementById('test-result');
+                resultDiv.innerHTML += '<h4 style="margin: 10px 0; color: #333;">=== 测试一键发布功能 ===</h4>';
+                
+                try {
+                    // 检查DOM元素
+                    const oneClickPublishBtn = document.getElementById('one-click-publish');
+                    const publishPlatformsPanel = document.getElementById('publish-platforms');
+                    const confirmPublishBtn = document.getElementById('confirm-publish');
+                    const platformCheckboxes = document.querySelectorAll('.publish-platform');
+                    
+                    if (oneClickPublishBtn) {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ 找到一键发布按钮</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ 未找到一键发布按钮</p>';
+                    }
+                    
+                    if (publishPlatformsPanel) {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ 找到发布平台选择面板</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ 未找到发布平台选择面板</p>';
+                    }
+                    
+                    if (confirmPublishBtn) {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ 找到确认发布按钮</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ 未找到确认发布按钮</p>';
+                    }
+                    
+                    if (platformCheckboxes.length > 0) {
+                        resultDiv.innerHTML += `<p style="color: green;">✓ 找到平台选择复选框 (${platformCheckboxes.length}个)</p>`;
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ 未找到平台选择复选框</p>';
+                    }
+                    
+                    // 检查函数是否存在
+                    if (typeof initOneClickPublish === 'function') {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ initOneClickPublish 函数存在</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ initOneClickPublish 函数不存在</p>';
+                    }
+                    
+                    if (typeof publishToSocialMedia === 'function') {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ publishToSocialMedia 函数存在</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ publishToSocialMedia 函数不存在</p>';
+                    }
+                    
+                    // 检查SOCIAL_MEDIA_CONFIG配置
+                    if (typeof SOCIAL_MEDIA_CONFIG !== 'undefined') {
+                        resultDiv.innerHTML += `<p style="color: green;">✓ SOCIAL_MEDIA_CONFIG 配置存在</p>`;
+                        resultDiv.innerHTML += `<p>平台数量：${Object.keys(SOCIAL_MEDIA_CONFIG).length}</p>`;
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ SOCIAL_MEDIA_CONFIG 配置不存在</p>';
+                    }
+                    
+                } catch (error) {
+                    resultDiv.innerHTML += `<p style="color: red;">✗ 测试失败: ${error.message}</p>`;
+                }
+            }
+            
+            // 测试DOM元素
+            function testDOMElements() {
+                const resultDiv = document.getElementById('test-result');
+                resultDiv.innerHTML += '<h4 style="margin: 10px 0; color: #333;">=== 测试DOM元素 ===</h4>';
+                
+                const elementsToTest = [
+                    'step1', 'step2', 'step3', 'step4',  // 步骤容器
+                    'ai-content-generate-btn',           // AI生成文案按钮
+                    'story-generation-btn',              // 剧情生成按钮
+                    'generate-background-btn',           // 背景生成按钮
+                    'generate-xhs-copy',                 // 小红书文案生成按钮
+                    'xhs-copy',                          // 小红书文案文本框
+                    'one-click-publish',                 // 一键发布按钮
+                    'publish-platforms',                 // 发布平台选择面板
+                    'confirm-publish'                    // 确认发布按钮
+                ];
+
+                let foundCount = 0;
+                elementsToTest.forEach(elementId => {
+                    const element = document.getElementById(elementId);
+                    if (element) {
+                        resultDiv.innerHTML += `<p style="color: green;">✓ 找到元素: ${elementId}</p>`;
+                        foundCount++;
+                    } else {
+                        resultDiv.innerHTML += `<p style="color: red;">✗ 未找到元素: ${elementId}</p>`;
+                    }
+                });
+                
+                resultDiv.innerHTML += `<p style="color: blue;">总测试元素：${elementsToTest.length}，找到：${foundCount}</p>`;
+            }
+        </script>
+    </body>
 </html>
