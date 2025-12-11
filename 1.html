@@ -593,6 +593,27 @@
                                     </div>
                                 </div>
                                 
+                                <!-- 分镜画面生成 -->
+                                <div class="mb-4">
+                                    <h3 class="text-xl font-semibold mb-4">分镜画面生成</h3>
+                                    <p class="text-sm text-gray-600 mb-4">AI将根据剧情生成12个分镜画面，您可以进行预览、编辑和删除操作。</p>
+                                    
+                                    <!-- 分镜生成按钮 -->
+                                    <div class="flex justify-between items-center mb-6">
+                                        <button id="generate-storyboards" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all-300 font-medium flex items-center">
+                                            <i class="fas fa-magic mr-2"></i> AI生成12个分镜
+                                        </button>
+                                        <div id="storyboard-loading" class="hidden text-xs text-gray-500">
+                                            <i class="fas fa-spinner fa-spin mr-1"></i> AI正在生成分镜画面...
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 12个分镜位置 -->
+                                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4" id="storyboards-container">
+                                        <!-- 分镜位置将通过JavaScript动态生成 -->
+                                    </div>
+                                </div>
+                                
                                 <!-- 小红书文案生成 -->
                                 <div class="mb-4">
                                     <label class="block text-sm font-medium text-gray-700 mb-2">小红书文案生成</label>
@@ -725,6 +746,38 @@
                                         <option>WEBM (小体积)</option>
                                         <option>GIF (动图)</option>
                                     </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 视频文案生成与编辑 -->
+                        <div class="mt-8 p-6 bg-gray-50 rounded-lg">
+                            <h3 class="text-xl font-semibold mb-4 flex items-center">
+                                <i class="fas fa-file-alt text-primary mr-2"></i>
+                                视频文案生成与编辑
+                            </h3>
+                            
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">整体视频文案</label>
+                                <textarea id="video-script" class="w-full px-4 py-3 border border-gray-300 rounded-lg resize-y min-h-[150px]" placeholder="在这里编辑您的视频文案..."></textarea>
+                            </div>
+                            
+                            <div class="flex justify-between items-center mb-4">
+                                <div>
+                                    <button id="generate-script-btn" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all-300 font-medium">
+                                        <i class="fas fa-magic mr-2"></i> AI生成文案
+                                    </button>
+                                    <button id="update-script-from-storyboards" class="ml-2 px-4 py-2 bg-white text-primary border border-primary rounded-lg hover:bg-primary/5 transition-all-300 font-medium">
+                                        <i class="fas fa-sync-alt mr-2"></i> 从分镜更新
+                                    </button>
+                                </div>
+                                <span id="script-word-count" class="text-sm text-gray-500">0字</span>
+                            </div>
+                            
+                            <div class="p-4 bg-white border border-gray-200 rounded-lg">
+                                <h4 class="text-sm font-medium text-gray-700 mb-2">文案预览</h4>
+                                <div id="script-preview" class="text-sm text-gray-600 min-h-[80px] bg-gray-50 p-3 rounded">
+                                    请输入或生成视频文案
                                 </div>
                             </div>
                         </div>
@@ -1142,6 +1195,8 @@
             initMaterialUploadAI();
             initContentSettingAI();
             initVideoGenerationAI();
+            initStoryboardGeneration(); // 初始化分镜生成功能
+            initVideoScriptEditor(); // 初始化视频文案编辑功能
         });
         
         // 步骤导航模块
@@ -1231,37 +1286,83 @@
         
         // 文件上传模块
         function initFileUploads() {
-            // 人物/数字人上传
+            // 人物/数字人上传（支持1-6张）
             setupFileUpload('person', {
-                onSuccess: (uploadEl, previewEl, imageEl, result) => {
-                    imageEl.src = result;
-                    previewEl.classList.remove('hidden');
+                maxFiles: 6,
+                onSuccess: (uploadEl, previewContainer, results) => {
+                    displayImagePreviews(previewContainer, results, 'person');
                     uploadEl.classList.add('hidden');
                 }
             });
             
-            // 背景上传
+            // 背景上传（支持1-6张）
             setupFileUpload('bg', {
-                onSuccess: (uploadEl, previewEl, imageEl, result) => {
-                    imageEl.src = result;
-                    previewEl.classList.remove('hidden');
+                maxFiles: 6,
+                onSuccess: (uploadEl, previewContainer, results) => {
+                    displayImagePreviews(previewContainer, results, 'bg');
                     uploadEl.classList.add('hidden');
                 }
             });
             
-            // 产品上传
+            // 产品上传（支持1-6张）
             setupFileUpload('product', {
-                onSuccess: (uploadEl) => {
+                maxFiles: 6,
+                onSuccess: (uploadEl, previewContainer, results) => {
+                    displayImagePreviews(previewContainer, results, 'product');
                     uploadEl.innerHTML = '<div class="flex flex-col items-center"><i class="fas fa-check-circle text-2xl text-green-500 mb-2"></i><p class="text-gray-600">上传成功</p></div>';
                 }
             });
+            
+            // 显示图片预览
+            function displayImagePreviews(container, results, type) {
+                container.innerHTML = '';
+                container.classList.remove('hidden');
+                
+                results.forEach((result, index) => {
+                    const previewDiv = document.createElement('div');
+                    previewDiv.className = 'relative inline-block m-2';
+                    previewDiv.innerHTML = `
+                        <img src="${result}" alt="${type} image ${index + 1}" class="w-24 h-24 object-cover rounded-lg border-2 border-primary cursor-pointer hover:opacity-80 transition-opacity">
+                        <button class="absolute top-1 right-1 w-6 h-6 bg-red-500 rounded-full text-white flex items-center justify-center text-xs hover:bg-red-600" onclick="removeImagePreview(this, '${type}', ${index})">
+                            ×
+                        </button>
+                    `;
+                    container.appendChild(previewDiv);
+                });
+            }
+            
+            // 移除图片预览
+            window.removeImagePreview = function(button, type, index) {
+                const previewContainer = document.getElementById(`${type}-preview`);
+                const previewDiv = button.closest('.relative');
+                if (previewDiv) {
+                    previewDiv.remove();
+                }
+                
+                // 如果没有预览图了，显示上传区域
+                const uploadEl = document.getElementById(`${type}-upload`);
+                if (previewContainer.children.length === 0) {
+                    previewContainer.classList.add('hidden');
+                    uploadEl.classList.remove('hidden');
+                    uploadEl.innerHTML = `
+                        <div class="flex flex-col items-center">
+                            <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-3"></i>
+                            <p class="text-gray-600">点击上传${type === 'person' ? '人物/数字人' : type === 'bg' ? '背景' : '产品'}素材</p>
+                            <p class="text-gray-500 text-sm mt-1">支持JPG、PNG格式，最多上传6张</p>
+                        </div>
+                    `;
+                }
+            };
             
             // 通用文件上传设置函数
             function setupFileUpload(type, options) {
                 const uploadEl = document.getElementById(`${type}-upload`);
                 const fileEl = document.getElementById(`${type}-file`);
-                const previewEl = document.getElementById(`${type}-preview`);
-                const imageEl = document.getElementById(`${type}-image`);
+                const previewContainer = document.getElementById(`${type}-preview`);
+                
+                // 设置文件选择器支持多文件上传
+                fileEl.setAttribute('multiple', 'multiple');
+                fileEl.setAttribute('accept', 'image/*');
                 
                 // 点击上传区域打开文件选择器
                 uploadEl.addEventListener('click', () => fileEl.click());
@@ -1270,19 +1371,30 @@
                 fileEl.addEventListener('change', (e) => {
                     if (!e.target.files.length) return;
                     
-                    const file = e.target.files[0];
-                    const reader = new FileReader();
+                    // 限制文件数量
+                    const files = Array.from(e.target.files).slice(0, options.maxFiles || 6);
+                    const results = [];
+                    let loadedCount = 0;
                     
                     // 显示加载状态
                     uploadEl.innerHTML = '<div class="flex flex-col items-center"><i class="fas fa-spinner fa-spin text-2xl text-primary mb-2"></i><p class="text-gray-600">正在处理...</p></div>';
                     
-                    reader.onload = (event) => {
-                        if (options.onSuccess) {
-                            options.onSuccess(uploadEl, previewEl, imageEl, event.target.result);
-                        }
-                    };
-                    
-                    reader.readAsDataURL(file);
+                    files.forEach((file, index) => {
+                        const reader = new FileReader();
+                        
+                        reader.onload = (event) => {
+                            results[index] = event.target.result;
+                            loadedCount++;
+                            
+                            if (loadedCount === files.length) {
+                                if (options.onSuccess) {
+                                    options.onSuccess(uploadEl, previewContainer, results);
+                                }
+                            }
+                        };
+                        
+                        reader.readAsDataURL(file);
+                    });
                 });
             }
         }
@@ -1322,48 +1434,83 @@
         // 大模型API配置
         const AI_CONFIG = {
             // 基础配置
-            apiKey: 'YOUR_API_KEY_HERE', // 请替换为您的API密钥
+            apiKey: localStorage.getItem('AI_CONFIG_API_KEY') || 'YOUR_API_KEY_HERE', // 优先从localStorage读取，没有则使用默认值
             baseEndpoint: 'https://api.openai.com/v1/',
             
-            // 各功能模块的模型配置
+            // 各功能模块的模型配置 - 统一使用NANO banana
             modules: {
                 // 剧情生成模块
                 storyGeneration: {
                     endpoint: 'chat/completions',
-                    model: 'gpt-3.5-turbo',
+                    model: 'nano-banana',
                     temperature: 0.7,
                     maxTokens: 500
                 },
                 // 文案生成模块
                 copywriting: {
                     endpoint: 'chat/completions',
-                    model: 'gpt-3.5-turbo',
+                    model: 'nano-banana',
                     temperature: 0.6,
                     maxTokens: 300
                 },
                 // 小红书文案生成模块
                 xiaohongshuCopy: {
                     endpoint: 'chat/completions',
-                    model: 'gpt-3.5-turbo',
+                    model: 'nano-banana',
                     temperature: 0.9,
                     maxTokens: 400
                 },
                 // 背景生成模块
                 bgGeneration: {
                     endpoint: 'images/generations',
-                    model: 'dall-e-3',
+                    model: 'nano-banana',
                     size: '1024x1024',
                     n: 1
                 },
                 // 视频优化模块
                 videoOptimization: {
                     endpoint: 'chat/completions',
-                    model: 'gpt-4',
+                    model: 'nano-banana',
                     temperature: 0.5,
                     maxTokens: 400
                 }
             }
         };
+        
+        // 保存API密钥到localStorage
+        function saveAPIKey(apiKey) {
+            localStorage.setItem('AI_CONFIG_API_KEY', apiKey);
+            AI_CONFIG.apiKey = apiKey;
+        }
+        
+        // 检查API密钥是否已配置
+        function checkAPIKey() {
+            if (AI_CONFIG.apiKey === 'YOUR_API_KEY_HERE') {
+                // 显示API配置提示
+                const promptDiv = document.createElement('div');
+                promptDiv.className = 'fixed top-4 right-4 bg-yellow-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+                promptDiv.innerHTML = `
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>您尚未配置大模型API密钥，功能可能无法正常使用</span>
+                        <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-white hover:text-gray-200">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                `;
+                document.body.appendChild(promptDiv);
+                
+                // 3秒后自动移除提示
+                setTimeout(() => {
+                    if (promptDiv.parentElement) {
+                        promptDiv.parentElement.removeChild(promptDiv);
+                    }
+                }, 5000);
+                
+                return false;
+            }
+            return true;
+        }
         
         // 社交媒体平台配置
         const SOCIAL_MEDIA_CONFIG = {
@@ -1458,8 +1605,13 @@
             }
         }
         
-        // 调用大模型API
+        // 调用大模型API - 剧情生成
         async function callAIModel(url, style, length, highlights) {
+            // 检查API密钥
+            if (!checkAPIKey()) {
+                throw new Error('请先配置API密钥');
+            }
+            
             // 使用新的模块化API配置
             const config = AI_CONFIG.modules.storyGeneration;
             
@@ -1499,25 +1651,30 @@
                 max_tokens: config.maxTokens // 控制生成内容的长度
             };
             
-            // 发送API请求
-            const response = await fetch(AI_CONFIG.baseEndpoint + config.endpoint, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${AI_CONFIG.apiKey}`
-                },
-                body: JSON.stringify(requestBody)
-            });
-            
-            // 检查响应状态
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.error?.message || `API请求失败 (${response.status})`);
+            try {
+                // 发送API请求
+                const response = await fetch(AI_CONFIG.baseEndpoint + config.endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${AI_CONFIG.apiKey}`
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+                
+                // 检查响应状态
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error?.message || `API请求失败 (${response.status})`);
+                }
+                
+                // 解析响应数据
+                const data = await response.json();
+                return data.choices[0].message.content;
+            } catch (error) {
+                console.error('剧情生成API调用失败:', error);
+                throw error;
             }
-            
-            // 解析响应数据
-            const data = await response.json();
-            return data.choices[0].message.content;
         }
         
         // 重新生成剧情
@@ -1628,6 +1785,11 @@
         
         // 调用AI生成背景图
         async function generateBackgroundImage(prompt) {
+            // 检查API密钥
+            if (!checkAPIKey()) {
+                throw new Error('请先配置API密钥');
+            }
+            
             const config = AI_CONFIG.modules.bgGeneration;
             
             const requestBody = {
@@ -1637,22 +1799,27 @@
                 n: config.n
             };
             
-            const response = await fetch(AI_CONFIG.baseEndpoint + config.endpoint, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${AI_CONFIG.apiKey}`
-                },
-                body: JSON.stringify(requestBody)
-            });
-            
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.error?.message || `API请求失败 (${response.status})`);
+            try {
+                const response = await fetch(AI_CONFIG.baseEndpoint + config.endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${AI_CONFIG.apiKey}`
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error?.message || `API请求失败 (${response.status})`);
+                }
+                
+                const data = await response.json();
+                return data.data[0].url;
+            } catch (error) {
+                console.error('背景图生成API调用失败:', error);
+                throw error;
             }
-            
-            const data = await response.json();
-            return data.data[0].url;
         }
         
         // --------------------------
@@ -1753,6 +1920,11 @@
         
         // 调用AI生成产品文案
         async function generateProductCopy(productName, productFeatures) {
+            // 检查API密钥
+            if (!checkAPIKey()) {
+                throw new Error('请先配置API密钥');
+            }
+            
             const config = AI_CONFIG.modules.copywriting;
             
             const prompt = `请为以下产品生成一段吸引人的讲解文案：
@@ -1782,26 +1954,36 @@
                 max_tokens: config.maxTokens
             };
             
-            const response = await fetch(AI_CONFIG.baseEndpoint + config.endpoint, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${AI_CONFIG.apiKey}`
-                },
-                body: JSON.stringify(requestBody)
-            });
-            
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.error?.message || `API请求失败 (${response.status})`);
+            try {
+                const response = await fetch(AI_CONFIG.baseEndpoint + config.endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${AI_CONFIG.apiKey}`
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error?.message || `API请求失败 (${response.status})`);
+                }
+                
+                const data = await response.json();
+                return data.choices[0].message.content;
+            } catch (error) {
+                console.error('产品文案生成API调用失败:', error);
+                throw error;
             }
-            
-            const data = await response.json();
-            return data.choices[0].message.content;
         }
         
         // 调用AI生成小红书文案
         async function generateXiaohongshuCopy(productName, productFeatures, referenceCopy = '') {
+            // 检查API密钥
+            if (!checkAPIKey()) {
+                throw new Error('请先配置API密钥');
+            }
+            
             const config = AI_CONFIG.modules.xiaohongshuCopy;
             
             const prompt = `请为以下产品生成一篇符合小红书风格的推广文案：
@@ -1834,22 +2016,27 @@
                 max_tokens: config.maxTokens
             };
             
-            const response = await fetch(AI_CONFIG.baseEndpoint + config.endpoint, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${AI_CONFIG.apiKey}`
-                },
-                body: JSON.stringify(requestBody)
-            });
-            
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.error?.message || `API请求失败 (${response.status})`);
+            try {
+                const response = await fetch(AI_CONFIG.baseEndpoint + config.endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${AI_CONFIG.apiKey}`
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error?.message || `API请求失败 (${response.status})`);
+                }
+                
+                const data = await response.json();
+                return data.choices[0].message.content;
+            } catch (error) {
+                console.error('小红书文案生成API调用失败:', error);
+                throw error;
             }
-            
-            const data = await response.json();
-            return data.choices[0].message.content;
         }
         
         // --------------------------
@@ -1950,8 +2137,567 @@
             }
         }
         
+        // 分镜画面生成功能
+        function initStoryboardGeneration() {
+            const generateBtn = document.getElementById('generate-storyboards');
+            const loadingIndicator = document.getElementById('storyboard-loading');
+            const container = document.getElementById('storyboards-container');
+            
+            if (generateBtn && container) {
+                // 生成初始分镜位置
+                generateInitialStoryboards();
+                
+                // 生成分镜按钮点击事件
+                generateBtn.addEventListener('click', async () => {
+                    // 检查API密钥
+                    if (!checkAPIKey()) {
+                        alert('请先配置API密钥');
+                        return;
+                    }
+                    
+                    // 显示加载状态
+                    loadingIndicator.classList.remove('hidden');
+                    generateBtn.disabled = true;
+                    
+                    try {
+                        // 获取剧情内容
+                        const storyContent = document.getElementById('story-preview').innerText;
+                        if (!storyContent || storyContent.includes('点击"AI解读"后')) {
+                            alert('请先生成剧情内容');
+                            return;
+                        }
+                        
+                        // 生成分镜画面
+                        await generateStoryboards(storyContent);
+                        
+                        // 提示生成成功
+                        alert('12个分镜画面生成成功！');
+                    } catch (error) {
+                        console.error('分镜生成错误:', error);
+                        alert('分镜生成失败：' + error.message);
+                    } finally {
+                        // 隐藏加载状态
+                        loadingIndicator.classList.add('hidden');
+                        generateBtn.disabled = false;
+                    }
+                });
+            }
+        }
+        
+        // 生成初始分镜位置
+        function generateInitialStoryboards() {
+            const container = document.getElementById('storyboards-container');
+            if (!container) return;
+            
+            // 清空容器
+            container.innerHTML = '';
+            
+            // 创建12个分镜位置
+            for (let i = 1; i <= 12; i++) {
+                const storyboard = createStoryboardElement(i);
+                container.appendChild(storyboard);
+            }
+        }
+        
+        // 创建分镜元素
+        function createStoryboardElement(index) {
+            const storyboard = document.createElement('div');
+            storyboard.className = 'storyboard-item bg-white border border-gray-200 rounded-lg p-2 overflow-hidden hover:shadow-lg transition-all-300';
+            storyboard.dataset.index = index;
+            
+            storyboard.innerHTML = `
+                <div class="storyboard-header flex justify-between items-center text-xs text-gray-600 mb-2">
+                    <span class="font-medium">分镜 ${index}</span>
+                    <button class="storyboard-delete text-red-500 hover:text-red-700" title="删除分镜">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                <div class="storyboard-image aspect-video bg-gray-100 rounded-md flex items-center justify-center overflow-hidden">
+                    <div class="text-center p-2">
+                        <i class="fas fa-image text-gray-400 text-3xl mb-2"></i>
+                        <p class="text-xs text-gray-500">点击生成按钮创建分镜画面</p>
+                    </div>
+                </div>
+                <div class="storyboard-caption mt-2">
+                    <textarea class="w-full text-xs p-2 border border-gray-200 rounded-md resize-none" rows="2" placeholder="输入分镜文案..."></textarea>
+                </div>
+            `;
+            
+            // 添加删除事件
+            const deleteBtn = storyboard.querySelector('.storyboard-delete');
+            deleteBtn.addEventListener('click', () => {
+                if (confirm('确定要删除这个分镜吗？')) {
+                    storyboard.remove();
+                }
+            });
+            
+            return storyboard;
+        }
+        
+        // 生成分镜画面
+        async function generateStoryboards(storyContent) {
+            const container = document.getElementById('storyboards-container');
+            if (!container) return;
+            
+            // 检查API密钥
+            if (!checkAPIKey()) {
+                throw new Error('请先配置API密钥');
+            }
+            
+            const config = AI_CONFIG.modules.bgGeneration; // 使用背景生成模块配置
+            
+            // 为每个分镜生成分镜画面
+            const storyboardItems = container.querySelectorAll('.storyboard-item');
+            
+            for (let i = 0; i < storyboardItems.length; i++) {
+                const storyboard = storyboardItems[i];
+                const index = i + 1;
+                
+                // 更新加载状态
+                const imageContainer = storyboard.querySelector('.storyboard-image');
+                imageContainer.innerHTML = `
+                    <div class="text-center p-2">
+                        <i class="fas fa-spinner fa-spin text-gray-400 text-3xl mb-2"></i>
+                        <p class="text-xs text-gray-500">正在生成第 ${index} 个分镜...</p>
+                    </div>
+                `;
+                
+                try {
+                    // 生成分镜提示词
+                    const storyboardPrompt = `请根据以下剧情内容，为第 ${index} 个分镜生成详细的图像描述：
+
+剧情内容：${storyContent}
+
+要求：
+1. 图像描述要具体、生动，能够准确表现该分镜的场景
+2. 包含人物、背景、动作等关键元素
+3. 风格统一，符合产品宣传视频的需求
+4. 适合作为视频分镜使用
+
+分镜 ${index} 图像描述：`;
+                    
+                    // 调用AI模型生成分镜描述
+                    const descriptionResponse = await callAIModel(AI_CONFIG.apiUrl, AI_CONFIG.apiKey, config.model, storyboardPrompt);
+                    const description = descriptionResponse.trim();
+                    
+                    // 使用分镜描述生成图像
+                    const imageUrl = await generateBackgroundImage(description);
+                    
+                    // 显示生成的分镜画面
+                    imageContainer.innerHTML = `
+                        <img src="${imageUrl}" alt="分镜 ${index}" class="w-full h-full object-cover">
+                        <div class="absolute top-1 right-1 bg-black/50 text-white text-xs px-2 py-1 rounded">
+                            分镜 ${index}
+                        </div>
+                    `;
+                    
+                    // 将分镜描述保存到文案输入框
+                    const captionTextarea = storyboard.querySelector('.storyboard-caption textarea');
+                    if (captionTextarea) {
+                        captionTextarea.value = description;
+                    }
+                    
+                    // 添加图片点击事件（查看大图）
+                    const img = imageContainer.querySelector('img');
+                    img.addEventListener('click', () => {
+                        showImagePreview(img.src, `分镜 ${index}`);
+                    });
+                    
+                    // 模拟生成延迟
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                } catch (error) {
+                    console.error(`生成分镜 ${index} 错误:`, error);
+                    imageContainer.innerHTML = `
+                        <div class="text-center p-2">
+                            <i class="fas fa-exclamation-circle text-red-400 text-3xl mb-2"></i>
+                            <p class="text-xs text-red-500">分镜 ${index} 生成失败</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+        
+        // 显示图片预览
+        function showImagePreview(imageUrl, title) {
+            // 检查是否已有预览框
+            let preview = document.getElementById('image-preview');
+            if (!preview) {
+                preview = document.createElement('div');
+                preview.id = 'image-preview';
+                preview.className = 'fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4';
+                document.body.appendChild(preview);
+                
+                // 点击背景关闭预览
+                preview.addEventListener('click', (e) => {
+                    if (e.target === preview) {
+                        preview.remove();
+                    }
+                });
+            }
+            
+            preview.innerHTML = `
+                <div class="bg-white rounded-lg p-4 max-w-3xl max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-semibold">${title}</h3>
+                        <button class="text-gray-500 hover:text-gray-700" onclick="this.closest('#image-preview').remove()">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    <div class="aspect-video bg-gray-100 rounded-md overflow-hidden">
+                        <img src="${imageUrl}" alt="${title}" class="w-full h-full object-contain">
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 视频文案生成与编辑功能
+        function initVideoScriptEditor() {
+            const scriptTextarea = document.getElementById('video-script');
+            const scriptPreview = document.getElementById('script-preview');
+            const scriptWordCount = document.getElementById('script-word-count');
+            const generateScriptBtn = document.getElementById('generate-script-btn');
+            const updateFromStoryboardsBtn = document.getElementById('update-script-from-storyboards');
+            
+            // 实时更新预览和字数统计
+            scriptTextarea.addEventListener('input', function() {
+                scriptPreview.textContent = this.value || '请输入或生成视频文案';
+                updateWordCount(this.value);
+            });
+            
+            // 更新字数统计
+            function updateWordCount(text) {
+                const count = text ? text.trim().length : 0;
+                scriptWordCount.textContent = `${count}字`;
+            }
+            
+            // AI生成文案
+            generateScriptBtn.addEventListener('click', function() {
+                generateScriptBtn.disabled = true;
+                generateScriptBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> 生成中...';
+                
+                // 获取剧情内容
+                const storyContent = document.getElementById('story-content').value;
+                
+                // 调用AI生成文案
+                const params = {
+                    model: "nano-banana",
+                    messages: [
+                        {"role":"system","content":"你是一名专业的视频文案撰写专家，请根据用户提供的剧情内容，生成一段吸引人的视频文案。要求语言生动、有感染力，适合短视频平台发布。"},
+                        {"role":"user","content":"剧情内容：" + storyContent}
+                    ],
+                    stream: false
+                };
+                
+                // 使用与分镜生成相同的AI接口
+                fetch('http://127.0.0.1:3000/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer test123'
+                    },
+                    body: JSON.stringify(params)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.choices && data.choices.length > 0) {
+                        const generatedScript = data.choices[0].message.content;
+                        scriptTextarea.value = generatedScript;
+                        scriptPreview.textContent = generatedScript;
+                        updateWordCount(generatedScript);
+                        
+                        // 显示成功提示
+                        showNotification('文案生成成功！', 'success');
+                    } else {
+                        throw new Error('AI生成结果格式不正确');
+                    }
+                })
+                .catch(error => {
+                    console.error('文案生成失败:', error);
+                    showNotification('文案生成失败，请稍后重试', 'error');
+                })
+                .finally(() => {
+                    generateScriptBtn.disabled = false;
+                    generateScriptBtn.innerHTML = '<i class="fas fa-magic mr-2"></i> AI生成文案';
+                });
+            });
+            
+            // 从分镜更新文案
+            updateFromStoryboardsBtn.addEventListener('click', function() {
+                const storyboardElements = document.querySelectorAll('.storyboard-item');
+                let combinedScript = '';
+                
+                storyboardElements.forEach((element, index) => {
+                    const textArea = element.querySelector('textarea');
+                    if (textArea && textArea.value) {
+                        combinedScript += `分镜${index + 1}: ${textArea.value}\n\n`;
+                    }
+                });
+                
+                if (combinedScript) {
+                    scriptTextarea.value = combinedScript;
+                    scriptPreview.textContent = combinedScript;
+                    updateWordCount(combinedScript);
+                    showNotification('已从分镜更新文案！', 'success');
+                } else {
+                    showNotification('未检测到分镜文案，请先生成分镜', 'warning');
+                }
+            });
+        }
+        
+        // 分镜到视频生成的对接机制
+        function generateVideo() {
+            // 收集分镜数据
+            const storyboardData = collectStoryboardData();
+            
+            if (storyboardData.length === 0) {
+                alert('请先生成分镜画面');
+                return;
+            }
+            
+            // 进入视频生成步骤
+            goToStep(4);
+            
+            // 开始视频生成过程
+            startVideoGeneration(storyboardData);
+        }
+        
+        // 收集分镜数据
+        function collectStoryboardData() {
+            const storyboardItems = document.querySelectorAll('.storyboard-item');
+            const storyboardData = [];
+            
+            storyboardItems.forEach((item, index) => {
+                const img = item.querySelector('.storyboard-image img');
+                const textarea = item.querySelector('.storyboard-caption textarea');
+                
+                if (img && textarea) {
+                    storyboardData.push({
+                        index: index + 1,
+                        imageUrl: img.src,
+                        caption: textarea.value,
+                        duration: calculateSceneDuration(textarea.value) // 根据文案长度计算场景时长
+                    });
+                }
+            });
+            
+            return storyboardData;
+        }
+        
+        // 根据文案长度计算场景时长
+        function calculateSceneDuration(text) {
+            if (!text) return 2; // 默认2秒
+            
+            const wordCount = text.length;
+            
+            // 简单的时长计算逻辑：每10个字符1秒，最短2秒，最长5秒
+            return Math.max(2, Math.min(5, Math.ceil(wordCount / 10)));
+        }
+        
+        // 开始视频生成过程
+        async function startVideoGeneration(storyboardData) {
+            // 模拟视频生成过程
+            const progressBar = document.querySelector('#step4 .bg-primary.h-2');
+            const progressText = document.querySelector('#step4 .text-xl.font-bold');
+            const stepIndicators = document.querySelectorAll('#step4 .grid.grid-cols-3 div');
+            
+            if (!progressBar || !progressText) return;
+            
+            let progress = 0;
+            const totalSteps = 3; // 素材处理、内容合成、视频渲染
+            const totalDuration = storyboardData.reduce((sum, scene) => sum + scene.duration, 0);
+            
+            // 更新进度显示
+            function updateProgress(step, percent) {
+                progressBar.style.width = `${percent}%`;
+                progressText.textContent = `${percent}%`;
+                
+                // 更新步骤指示器
+                stepIndicators.forEach((indicator, index) => {
+                    if (index < step) {
+                        indicator.querySelector('.text-primary, .text-gray-400').className = 'text-primary font-semibold';
+                    } else if (index === step) {
+                        indicator.querySelector('.text-primary, .text-gray-400').className = 'text-primary font-semibold';
+                    }
+                });
+            }
+            
+            try {
+                // 步骤1：素材处理
+                updateProgress(0, 10);
+                await processVideoMaterials(storyboardData);
+                
+                updateProgress(0, 33);
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // 步骤2：内容合成
+                updateProgress(1, 40);
+                await composeVideoContent(storyboardData);
+                
+                updateProgress(1, 66);
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // 步骤3：视频渲染
+                updateProgress(2, 75);
+                await renderVideo(storyboardData, totalDuration);
+                
+                updateProgress(2, 100);
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // 视频生成完成
+                videoGenerationComplete();
+            } catch (error) {
+                console.error('视频生成失败:', error);
+                alert('视频生成失败：' + error.message);
+                
+                // 重置进度
+                updateProgress(0, 0);
+            }
+        }
+        
+        // 处理视频素材
+        async function processVideoMaterials(storyboardData) {
+            // 处理分镜画面素材
+            console.log('开始处理视频素材...');
+            
+            // 获取整体视频文案
+            const videoScript = document.getElementById('video-script')?.value;
+            
+            // 准备素材处理请求参数
+            const params = {
+                model: "nano-banana",
+                messages: [
+                    {"role":"system","content":"你是一名专业的视频素材处理专家，请根据提供的分镜画面和视频文案，生成视频素材处理方案。包括素材优化、色彩调整和尺寸适配等建议。"},
+                    {"role":"user","content":"视频文案：" + videoScript + "\n\n分镜数据：" + JSON.stringify(storyboardData)}
+                ],
+                stream: false
+            };
+            
+            try {
+                const response = await fetch('http://127.0.0.1:3000/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer test123'
+                    },
+                    body: JSON.stringify(params)
+                });
+                
+                const result = await response.json();
+                console.log('素材处理方案生成成功:', result.choices[0].message.content);
+                
+                // 模拟素材处理耗时
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            } catch (error) {
+                console.error('素材处理失败:', error);
+                throw new Error('视频素材处理失败，请重试');
+            }
+        }
+        
+        // 合成视频内容
+        async function composeVideoContent(storyboardData) {
+            // 将分镜画面和文案合成视频序列
+            console.log('开始合成视频内容...');
+            
+            // 获取整体视频文案
+            const videoScript = document.getElementById('video-script')?.value;
+            
+            // 准备内容合成请求参数
+            const params = {
+                model: "nano-banana",
+                messages: [
+                    {"role":"system","content":"你是一名专业的视频内容合成专家，请根据提供的分镜画面和视频文案，生成视频内容合成方案。包括场景过渡、文案配音和视觉效果等设计。"},
+                    {"role":"user","content":"视频文案：" + videoScript + "\n\n分镜数据：" + JSON.stringify(storyboardData)}
+                ],
+                stream: false
+            };
+            
+            try {
+                const response = await fetch('http://127.0.0.1:3000/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer test123'
+                    },
+                    body: JSON.stringify(params)
+                });
+                
+                const result = await response.json();
+                console.log('内容合成方案生成成功:', result.choices[0].message.content);
+                
+                // 模拟内容合成耗时
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            } catch (error) {
+                console.error('内容合成失败:', error);
+                throw new Error('视频内容合成失败，请重试');
+            }
+        }
+        
+        // 渲染视频
+        async function renderVideo(storyboardData, totalDuration) {
+            // 根据分镜画面和文案渲染视频
+            console.log(`开始渲染视频，总时长: ${totalDuration}秒`);
+            
+            // 获取整体视频文案
+            const videoScript = document.getElementById('video-script')?.value;
+            
+            // 准备视频渲染请求参数
+            const params = {
+                model: "nano-banana",
+                messages: [
+                    {"role":"system","content":"你是一名专业的视频渲染专家，请根据提供的分镜画面和视频文案，生成完整的视频。确保视频流畅、内容连贯，符合视频文案的要求。"},
+                    {"role":"user","content":"视频文案：" + videoScript + "\n\n分镜数据：" + JSON.stringify(storyboardData)}
+                ],
+                stream: false
+            };
+            
+            try {
+                const response = await fetch('http://127.0.0.1:3000/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer test123'
+                    },
+                    body: JSON.stringify(params)
+                });
+                
+                const result = await response.json();
+                console.log('视频渲染成功:', result.choices[0].message.content);
+                
+                // 模拟视频渲染耗时
+                await new Promise(resolve => setTimeout(resolve, 2000));
+            } catch (error) {
+                console.error('视频渲染失败:', error);
+                throw new Error('视频渲染失败，请重试');
+            }
+        }
+        
+        // 视频生成完成
+        function videoGenerationComplete() {
+            // 更新视频生成完成状态
+            const previewVideo = document.querySelector('.video-frame img');
+            const previewBtn = document.querySelector('.video-frame + .flex button');
+            
+            if (previewVideo) {
+                // 使用模拟的视频预览图
+                previewVideo.src = 'https://picsum.photos/600/1067?random=99';
+            }
+            
+            // 显示预览按钮
+            if (previewBtn) {
+                previewBtn.disabled = false;
+            }
+            
+            // 提示视频生成完成
+            showNotification('视频生成完成！', 'success');
+        }
+        
         // AI视频内容优化
         async function optimizeVideoContent(videoParams) {
+            // 检查API密钥
+            if (!checkAPIKey()) {
+                throw new Error('请先配置API密钥');
+            }
+            
             const config = AI_CONFIG.modules.videoOptimization;
             
             const prompt = `请根据以下视频参数，提供优化建议：
@@ -1982,22 +2728,27 @@
                 max_tokens: config.maxTokens
             };
             
-            const response = await fetch(AI_CONFIG.baseEndpoint + config.endpoint, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${AI_CONFIG.apiKey}`
-                },
-                body: JSON.stringify(requestBody)
-            });
-            
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.error?.message || `API请求失败 (${response.status})`);
+            try {
+                const response = await fetch(AI_CONFIG.baseEndpoint + config.endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${AI_CONFIG.apiKey}`
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error?.message || `API请求失败 (${response.status})`);
+                }
+                
+                const data = await response.json();
+                return data.choices[0].message.content;
+            } catch (error) {
+                console.error('视频内容优化API调用失败:', error);
+                throw error;
             }
-            
-            const data = await response.json();
-            return data.choices[0].message.content;
         }
         
         // 初始化所有功能模块
@@ -2013,6 +2764,9 @@
     <script src="简单功能测试.js"></script>
     <!-- 关键功能测试脚本 -->
     <script src="关键功能测试.js"></script>
+    
+    <!-- 大模型综合测试脚本 -->
+    <script src="大模型综合测试.js"></script>
 <!-- 功能测试区域 -->
         <div style="position: fixed; bottom: 20px; right: 20px; background: #f5f5f5; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 1000; max-width: 400px;">
             <h3>功能测试</h3>
@@ -2022,6 +2776,9 @@
                 <button onclick="testOneClickPublish()" style="margin: 5px; padding: 10px; background: #ff6b81; color: white; border: none; border-radius: 5px; cursor: pointer;">测试一键发布</button>
                 <button onclick="testInitFunctions()" style="margin: 5px; padding: 10px; background: #ff6b81; color: white; border: none; border-radius: 5px; cursor: pointer;">测试初始化</button>
                 <button onclick="testDOMElements()" style="margin: 5px; padding: 10px; background: #ff6b81; color: white; border: none; border-radius: 5px; cursor: pointer;">测试DOM元素</button>
+                <button onclick="testStoryboardGeneration()" style="margin: 5px; padding: 10px; background: #6c5ce7; color: white; border: none; border-radius: 5px; cursor: pointer;">测试分镜生成</button>
+                <button onclick="testVideoScriptGeneration()" style="margin: 5px; padding: 10px; background: #00cec9; color: white; border: none; border-radius: 5px; cursor: pointer;">测试文案生成</button>
+                <button onclick="testVideoGeneration()" style="margin: 5px; padding: 10px; background: #fdcb6e; color: white; border: none; border-radius: 5px; cursor: pointer;">测试视频生成</button>
             </div>
             <div id="test-result" style="margin-top: 10px; font-size: 12px; color: #666; max-height: 300px; overflow-y: auto;"></div>
         </div>
@@ -2041,6 +2798,15 @@
                 // 测试一键发布功能
                 testOneClickPublish();
                 
+                // 测试分镜生成功能
+                testStoryboardGeneration();
+                
+                // 测试视频文案生成功能
+                testVideoScriptGeneration();
+                
+                // 测试视频生成功能
+                testVideoGeneration();
+                
                 // 测试DOM元素
                 testDOMElements();
             }
@@ -2054,7 +2820,9 @@
                     'initStoryGeneration',
                     'initContentSettingAI', 
                     'initVideoGenerationAI',
-                    'initOneClickPublish'
+                    'initOneClickPublish',
+                    'initStoryboardGeneration',
+                    'initVideoScriptEditor'
                 ];
                 
                 initFunctions.forEach(funcName => {
@@ -2176,35 +2944,214 @@
                 }
             }
             
+            // 测试分镜生成功能
+            function testStoryboardGeneration() {
+                const resultDiv = document.getElementById('test-result');
+                resultDiv.innerHTML += '<h4 style="margin: 10px 0; color: #333;">=== 测试分镜生成功能 ===</h4>';
+                
+                try {
+                    // 检查DOM元素
+                    const storyboardGrid = document.getElementById('storyboard-grid');
+                    const generateStoryboardsBtn = document.getElementById('generate-storyboards');
+                    
+                    if (storyboardGrid) {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ 找到分镜网格容器</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ 未找到分镜网格容器</p>';
+                    }
+                    
+                    if (generateStoryboardsBtn) {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ 找到分镜生成按钮</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ 未找到分镜生成按钮</p>';
+                    }
+                    
+                    // 检查函数是否存在
+                    if (typeof initStoryboardGeneration === 'function') {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ initStoryboardGeneration 函数存在</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ initStoryboardGeneration 函数不存在</p>';
+                    }
+                    
+                    if (typeof generateStoryboards === 'function') {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ generateStoryboards 函数存在</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ generateStoryboards 函数不存在</p>';
+                    }
+                    
+                    if (typeof createStoryboardElement === 'function') {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ createStoryboardElement 函数存在</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ createStoryboardElement 函数不存在</p>';
+                    }
+                    
+                } catch (error) {
+                    resultDiv.innerHTML += `<p style="color: red;">✗ 测试失败: ${error.message}</p>`;
+                }
+            }
+            
+            // 测试视频文案生成功能
+            function testVideoScriptGeneration() {
+                const resultDiv = document.getElementById('test-result');
+                resultDiv.innerHTML += '<h4 style="margin: 10px 0; color: #333;">=== 测试视频文案生成功能 ===</h4>';
+                
+                try {
+                    // 检查DOM元素
+                    const videoScript = document.getElementById('video-script');
+                    const scriptPreview = document.getElementById('script-preview');
+                    const generateScriptBtn = document.getElementById('generate-script-btn');
+                    const updateFromStoryboardsBtn = document.getElementById('update-script-from-storyboards');
+                    
+                    if (videoScript) {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ 找到视频文案文本框</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ 未找到视频文案文本框</p>';
+                    }
+                    
+                    if (scriptPreview) {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ 找到文案预览区域</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ 未找到文案预览区域</p>';
+                    }
+                    
+                    if (generateScriptBtn) {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ 找到AI生成文案按钮</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ 未找到AI生成文案按钮</p>';
+                    }
+                    
+                    if (updateFromStoryboardsBtn) {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ 找到从分镜更新文案按钮</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ 未找到从分镜更新文案按钮</p>';
+                    }
+                    
+                    // 检查函数是否存在
+                    if (typeof initVideoScriptEditor === 'function') {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ initVideoScriptEditor 函数存在</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ initVideoScriptEditor 函数不存在</p>';
+                    }
+                    
+                } catch (error) {
+                    resultDiv.innerHTML += `<p style="color: red;">✗ 测试失败: ${error.message}</p>`;
+                }
+            }
+            
+            // 测试视频生成功能
+            function testVideoGeneration() {
+                const resultDiv = document.getElementById('test-result');
+                resultDiv.innerHTML += '<h4 style="margin: 10px 0; color: #333;">=== 测试视频生成功能 ===</h4>';
+                
+                try {
+                    // 检查DOM元素
+                    const progressBar = document.querySelector('#step4 .bg-primary.h-2');
+                    const progressText = document.querySelector('#step4 .text-xl.font-bold');
+                    
+                    if (progressBar) {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ 找到视频生成进度条</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ 未找到视频生成进度条</p>';
+                    }
+                    
+                    if (progressText) {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ 找到视频生成进度文本</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ 未找到视频生成进度文本</p>';
+                    }
+                    
+                    // 检查函数是否存在
+                    if (typeof generateVideo === 'function') {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ generateVideo 函数存在</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ generateVideo 函数不存在</p>';
+                    }
+                    
+                    if (typeof collectStoryboardData === 'function') {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ collectStoryboardData 函数存在</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ collectStoryboardData 函数不存在</p>';
+                    }
+                    
+                    if (typeof startVideoGeneration === 'function') {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ startVideoGeneration 函数存在</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ startVideoGeneration 函数不存在</p>';
+                    }
+                    
+                    if (typeof processVideoMaterials === 'function') {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ processVideoMaterials 函数存在</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ processVideoMaterials 函数不存在</p>';
+                    }
+                    
+                    if (typeof composeVideoContent === 'function') {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ composeVideoContent 函数存在</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ composeVideoContent 函数不存在</p>';
+                    }
+                    
+                    if (typeof renderVideo === 'function') {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ renderVideo 函数存在</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ renderVideo 函数不存在</p>';
+                    }
+                    
+                    if (typeof videoGenerationComplete === 'function') {
+                        resultDiv.innerHTML += '<p style="color: green;">✓ videoGenerationComplete 函数存在</p>';
+                    } else {
+                        resultDiv.innerHTML += '<p style="color: red;">✗ videoGenerationComplete 函数不存在</p>';
+                    }
+                    
+                } catch (error) {
+                    resultDiv.innerHTML += `<p style="color: red;">✗ 测试失败: ${error.message}</p>`;
+                }
+            }
+            
             // 测试DOM元素
             function testDOMElements() {
                 const resultDiv = document.getElementById('test-result');
                 resultDiv.innerHTML += '<h4 style="margin: 10px 0; color: #333;">=== 测试DOM元素 ===</h4>';
                 
-                const elementsToTest = [
-                    'step1', 'step2', 'step3', 'step4',  // 步骤容器
-                    'ai-content-generate-btn',           // AI生成文案按钮
-                    'story-generation-btn',              // 剧情生成按钮
-                    'generate-background-btn',           // 背景生成按钮
-                    'generate-xhs-copy',                 // 小红书文案生成按钮
-                    'xhs-copy',                          // 小红书文案文本框
-                    'one-click-publish',                 // 一键发布按钮
-                    'publish-platforms',                 // 发布平台选择面板
-                    'confirm-publish'                    // 确认发布按钮
-                ];
+                try {
+                    // 检查所有需要测试的元素
+                    const allElementsToTest = [
+                        // 新增的分镜和视频文案元素
+                        'storyboard-grid',
+                        'generate-storyboards',
+                        'video-script',
+                        'script-preview',
+                        'generate-script-btn',
+                        'update-script-from-storyboards',
+                        
+                        // 原有的元素
+                        'step1', 'step2', 'step3', 'step4',  // 步骤容器
+                        'ai-content-generate-btn',           // AI生成文案按钮
+                        'story-generation-btn',              // 剧情生成按钮
+                        'generate-background-btn',           // 背景生成按钮
+                        'generate-xhs-copy',                 // 小红书文案生成按钮
+                        'xhs-copy',                          // 小红书文案文本框
+                        'one-click-publish',                 // 一键发布按钮
+                        'publish-platforms',                 // 发布平台选择面板
+                        'confirm-publish'                    // 确认发布按钮
+                    ];
 
-                let foundCount = 0;
-                elementsToTest.forEach(elementId => {
-                    const element = document.getElementById(elementId);
-                    if (element) {
-                        resultDiv.innerHTML += `<p style="color: green;">✓ 找到元素: ${elementId}</p>`;
-                        foundCount++;
-                    } else {
-                        resultDiv.innerHTML += `<p style="color: red;">✗ 未找到元素: ${elementId}</p>`;
-                    }
-                });
-                
-                resultDiv.innerHTML += `<p style="color: blue;">总测试元素：${elementsToTest.length}，找到：${foundCount}</p>`;
+                    let foundCount = 0;
+                    allElementsToTest.forEach(elementId => {
+                        const element = document.getElementById(elementId);
+                        if (element) {
+                            resultDiv.innerHTML += `<p style="color: green;">✓ 找到元素: ${elementId}</p>`;
+                            foundCount++;
+                        } else {
+                            resultDiv.innerHTML += `<p style="color: red;">✗ 未找到元素: ${elementId}</p>`;
+                        }
+                    });
+                    
+                    resultDiv.innerHTML += `<p style="color: blue;">总测试元素：${allElementsToTest.length}，找到：${foundCount}</p>`;
+                    
+                } catch (error) {
+                    resultDiv.innerHTML += `<p style="color: red;">✗ 测试失败: ${error.message}</p>`;
+                }
             }
         </script>
     </body>
